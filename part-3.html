@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMP 564 – Slides 151–238</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0d0d0d;--ink-soft:#2a2a2a;--ink-mid:#444;--accent:#c0392b;--accent2:#1a3a6b;--accent3:#1a7a4a;--gold:#b8860b;--purple:#6b2fa0;--teal:#0d7a8a;--fuzzy:#e67e22;--fuzzy2:#2980b9;--bg:#ffffff;--paper:#fafaf8;--rule:#ddd;--code-bg:#f4f1ee;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{width:100%;height:100%;background:#e8e8e4;font-family:'Source Serif 4',Georgia,serif;color:var(--ink);}
+  .deck{width:100%;}
+  .slide{display:none;width:100vw;height:100vh;background:var(--bg);overflow:hidden;position:relative;flex-direction:column;justify-content:center;align-items:center;}
+  .slide.active{display:flex;}
+  .nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.95);border:1px solid var(--rule);border-radius:40px;padding:8px 20px;box-shadow:0 4px 24px rgba(0,0,0,.10);z-index:1000;backdrop-filter:blur(8px);}
+  .nav button{background:none;border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);padding:4px 10px;border-radius:20px;transition:background .2s,color .2s;}
+  .nav button:hover{background:var(--ink);color:#fff;}
+  #slide-counter{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-mid);min-width:72px;text-align:center;}
+  .progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--accent);transition:width .3s;z-index:1001;}
+  .slide-tag{position:absolute;top:22px;right:28px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#aaa;letter-spacing:.08em;}
+  .label-strip{position:absolute;top:0;left:0;right:0;height:5px;}
+  .ls-red{background:var(--accent);}  .ls-blue{background:var(--accent2);}  .ls-green{background:var(--accent3);}
+  .ls-gold{background:var(--gold);}  .ls-purple{background:var(--purple);}  .ls-teal{background:var(--teal);}
+  .ls-fuzzy{background:var(--fuzzy);}  .ls-fuzzy2{background:var(--fuzzy2);}
+
+  /* ─ Section Cover ─ */
+  .section-cover{text-align:center;padding:60px;background:var(--bg);justify-content:center;align-items:center;}
+  .section-cover .section-number{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:24px;animation:fadeIn .6s ease both;}
+  .section-cover h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,4.5vw,3.8rem);font-weight:900;color:var(--ink);line-height:1.2;animation:fadeUp .7s .1s ease both;}
+  .section-cover .section-rule{width:80px;height:3px;background:var(--accent2);margin:28px auto;animation:expandW .8s .3s ease both;}
+  .section-cover .section-desc{font-size:1.05rem;color:var(--ink-mid);max-width:560px;line-height:1.7;animation:fadeUp .7s .3s ease both;}
+  .section-cover .big-num{position:absolute;font-family:'Playfair Display',serif;font-size:20vw;font-weight:900;color:rgba(0,0,0,.025);line-height:1;right:-2vw;bottom:-2vw;pointer-events:none;}
+  .section-cover .icon-cluster{display:flex;gap:20px;justify-content:center;margin-top:32px;animation:fadeUp .7s .5s ease both;}
+  .section-cover .icon-cluster span{font-size:2.2rem;animation:pulse 2s infinite ease-in-out;}
+  .section-cover .icon-cluster span:nth-child(2){animation-delay:.3s;}
+  .section-cover .icon-cluster span:nth-child(3){animation-delay:.6s;}
+
+  /* ─ Content Slide ─ */
+  .content-slide{padding:40px 64px 80px;justify-content:flex-start;align-items:flex-start;text-align:left;flex-direction:column;}
+  .content-slide .slide-heading{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,2.5vw,2rem);font-weight:700;color:var(--ink);margin-bottom:8px;animation:fadeDown .5s ease both;flex-shrink:0;}
+  .content-slide .slide-heading .accent-dot{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-right:10px;vertical-align:middle;}
+  .slide-rule{width:100%;height:1.5px;background:var(--rule);margin-bottom:20px;animation:expandW .6s .1s ease both;flex-shrink:0;}
+
+  /* ─ Grids ─ */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:36px;width:100%;flex:1 1 auto;align-content:stretch;}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;width:100%;flex:1 1 auto;align-content:stretch;}
+  .four-col{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;width:100%;flex:1 1 auto;align-content:stretch;}
+  .content-slide>.two-col,.content-slide>.three-col,.content-slide>.four-col,.content-slide>.app-grid,.content-slide>.bullet-list,.content-slide>.compare-bar,.content-slide>.flow-steps,.content-slide>.stagger,.content-slide>.styled-table,.content-slide>.diagram-container{flex:1 1 auto;}
+  .two-col>div,.three-col>div,.four-col>div{display:flex;flex-direction:column;gap:10px;min-height:0;}
+  .two-col>div>.card:last-child,.two-col>div>.info-box:last-child,.two-col>div>.highlight-box:last-child,.two-col>div>.timeline:last-child,.two-col>div>ul:last-child{flex:1 1 auto;}
+  .three-col>div>.card,.four-col>div>.card{flex:1 1 auto;}
+  .two-col>.diagram-container{flex:1 1 auto;min-height:0;justify-content:center;align-items:center;}
+  .content-slide>.stagger{display:flex;flex-direction:column;gap:12px;flex:1 1 auto;width:100%;}
+  .content-slide>.stagger>*:last-child{flex:1 1 auto;}
+
+  /* ─ Cards ─ */
+  .card{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;animation:fadeUp .5s ease both;transition:box-shadow .2s,transform .2s;}
+  .card:hover{box-shadow:0 6px 24px rgba(0,0,0,.09);transform:translateY(-2px);}
+  .card .card-title{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:10px;}
+  .card p,.card li{font-size:.88rem;line-height:1.65;color:var(--ink-soft);}
+  .card ul{padding-left:16px;}
+
+  /* ─ Icon Card ─ */
+  .icon-card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:20px;animation:fadeUp .5s ease both;transition:all .25s;display:flex;flex-direction:column;align-items:flex-start;gap:10px;}
+  .icon-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.1);}
+  .icon-card .ic-icon{font-size:2rem;}
+  .icon-card .ic-title{font-family:'JetBrains Mono',monospace;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;}
+  .icon-card p{font-size:.85rem;line-height:1.6;color:var(--ink-soft);}
+
+  /* ─ Step Card ─ */
+  .step-card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;animation:fadeUp .5s ease both;transition:all .25s;display:flex;gap:16px;align-items:flex-start;}
+  .step-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);}
+  .step-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;line-height:1;flex-shrink:0;background:linear-gradient(135deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .step-body .step-title{font-family:'JetBrains Mono',monospace;font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--ink);margin-bottom:4px;}
+  .step-body p{font-size:.85rem;line-height:1.6;color:var(--ink-soft);}
+
+  /* ─ Bullet list ─ */
+  .bullet-list{list-style:none;width:100%;flex:1 1 auto;}
+  .bullet-list li{display:flex;gap:12px;align-items:flex-start;font-size:clamp(.85rem,1.1vw,1rem);line-height:1.65;color:var(--ink-soft);padding:8px 0;border-bottom:1px solid rgba(0,0,0,.05);animation:fadeUp .4s ease both;}
+  .bullet-list li:last-child{border-bottom:none;}
+  .bullet-list li .bull{flex-shrink:0;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:8px;}
+
+  /* ─ Formula ─ */
+  .formula{background:var(--code-bg);border-left:3px solid var(--accent2);border-radius:6px;padding:12px 18px;margin:8px 0;font-family:'JetBrains Mono',monospace;font-size:clamp(.78rem,1vw,.92rem);color:var(--accent2);animation:fadeIn .5s ease both;}
+
+  /* ─ Boxes ─ */
+  .highlight-box{background:linear-gradient(135deg,#fff8f8,#fff);border:1.5px solid var(--accent);border-radius:8px;padding:16px 20px;animation:fadeUp .5s ease both;}
+  .highlight-box .hb-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:6px;}
+  .highlight-box p{font-size:.9rem;color:var(--ink-soft);line-height:1.6;}
+  .info-box{background:linear-gradient(135deg,#f4f7ff,#fff);border:1.5px solid var(--accent2);border-radius:8px;padding:16px 20px;animation:fadeUp .5s ease both;}
+  .info-box .ib-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent2);margin-bottom:6px;}
+  .info-box p{font-size:.88rem;line-height:1.6;color:var(--ink-soft);}
+  .success-box{background:linear-gradient(135deg,#f0fff4,#fff);border:1.5px solid var(--accent3);border-radius:8px;padding:16px 20px;animation:fadeUp .5s ease both;}
+  .success-box .sb-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent3);margin-bottom:6px;}
+  .success-box p{font-size:.88rem;line-height:1.6;color:var(--ink-soft);}
+  .fuzzy-box{background:linear-gradient(135deg,#fff8f0,#fff);border:1.5px solid var(--fuzzy);border-radius:8px;padding:16px 20px;animation:fadeUp .5s ease both;}
+  .fuzzy-box .fb-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--fuzzy);margin-bottom:6px;}
+  .fuzzy-box p{font-size:.88rem;line-height:1.6;color:var(--ink-soft);}
+
+  /* ─ Tables ─ */
+  .styled-table{width:100%;border-collapse:collapse;font-size:.88rem;animation:fadeUp .5s ease both;}
+  .content-slide>.styled-table{flex:1 1 auto;}
+  .styled-table th{background:var(--ink);color:#fff;font-family:'JetBrains Mono',monospace;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;padding:12px 14px;text-align:left;}
+  .styled-table td{padding:10px 14px;border-bottom:1px solid var(--rule);color:var(--ink-soft);line-height:1.55;vertical-align:top;}
+  .styled-table tr:nth-child(even) td{background:var(--paper);}
+  .styled-table tr:hover td{background:#f0ece8;}
+
+  /* ─ Compare Bar ─ */
+  .compare-bar{display:flex;width:100%;gap:0;border-radius:8px;overflow:hidden;border:1px solid var(--rule);animation:fadeIn .6s ease both;}
+  .content-slide>.compare-bar{flex:1 1 auto;min-height:0;}
+  .cb-side{flex:1;padding:20px 24px;display:flex;flex-direction:column;}
+  .cb-side:first-child{border-right:1px solid var(--rule);}
+  .cb-side .cb-head{font-family:'JetBrains Mono',monospace;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:14px;}
+  .cb-side ul{list-style:none;flex:1 1 auto;}
+  .cb-side ul li{font-size:.87rem;color:var(--ink-soft);padding:5px 0;display:flex;gap:8px;align-items:flex-start;line-height:1.55;}
+  .cb-side ul li::before{content:'→';color:var(--accent2);flex-shrink:0;}
+
+  /* ─ App Grid ─ */
+  .app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;}
+  .content-slide>.app-grid{flex:1 1 auto;align-content:stretch;}
+  .app-card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:16px;text-align:center;animation:fadeUp .4s ease both;transition:all .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+  .app-card:hover{background:var(--ink);color:#fff;transform:translateY(-3px);}
+  .app-card:hover .app-label{color:#fff;}
+  .app-icon{font-size:1.9rem;}
+  .app-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-mid);line-height:1.4;}
+
+  /* ─ Flow Steps ─ */
+  .flow-steps{display:flex;width:100%;gap:0;align-items:stretch;flex:1 1 auto;border-radius:10px;overflow:hidden;border:1px solid var(--rule);}
+  .flow-step{flex:1;padding:20px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;border-right:1px solid var(--rule);animation:fadeUp .5s ease both;transition:background .2s;}
+  .flow-step:last-child{border-right:none;}
+  .flow-step:hover{background:#f8f8f6;}
+  .flow-step .fs-icon{font-size:1.8rem;}
+  .flow-step .fs-title{font-family:'JetBrains Mono',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--ink);}
+  .flow-step p{font-size:.8rem;color:var(--ink-soft);line-height:1.5;}
+
+  /* ─ Big Quote ─ */
+  .big-quote{border-left:4px solid var(--accent);padding:20px 28px;background:var(--paper);border-radius:0 8px 8px 0;animation:fadeUp .6s ease both;flex:1 1 auto;}
+  .big-quote p{font-size:clamp(1rem,1.5vw,1.25rem);font-style:italic;line-height:1.7;color:var(--ink-soft);}
+  .big-quote .bq-source{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--ink-mid);margin-top:12px;}
+
+  /* ─ Fact Strip ─ */
+  .fact-strip{display:flex;width:100%;gap:12px;flex:0 0 auto;animation:fadeUp .5s .3s ease both;}
+  .fact-item{flex:1;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;text-align:center;}
+  .fact-item .fact-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;}
+  .fact-item .fact-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-mid);margin-top:4px;}
+
+  /* ─ Tag chips ─ */
+  .tag-chip{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.78rem;font-family:'JetBrains Mono',monospace;margin:3px;border:1.5px solid var(--ink);color:var(--ink);font-weight:600;animation:fadeIn .4s ease both;transition:background .2s,color .2s;}
+  .tag-chip:hover{background:var(--ink);color:#fff;}
+
+  /* ─ Fuzzy membership chart ─ */
+  .membership-chart{width:100%;animation:fadeIn .8s ease both;}
+
+  /* ─ Diagram ─ */
+  .diagram-container{width:100%;display:flex;justify-content:center;align-items:center;animation:fadeIn .7s ease both;}
+
+  /* ─ Timeline ─ */
+  .timeline{list-style:none;position:relative;padding-left:26px;}
+  .timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--accent2));}
+  .timeline li{position:relative;padding:5px 0 14px 20px;font-size:.9rem;color:var(--ink-soft);line-height:1.6;animation:fadeUp .4s ease both;}
+  .timeline li::before{content:'';position:absolute;left:-5px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 2px var(--accent);}
+  .timeline li strong{color:var(--ink);font-weight:600;}
+
+  /* ─ Stagger delays ─ */
+  .stagger>*:nth-child(1){animation-delay:.05s;} .stagger>*:nth-child(2){animation-delay:.15s;}
+  .stagger>*:nth-child(3){animation-delay:.25s;} .stagger>*:nth-child(4){animation-delay:.35s;}
+  .stagger>*:nth-child(5){animation-delay:.45s;} .stagger>*:nth-child(6){animation-delay:.55s;}
+  .stagger>*:nth-child(7){animation-delay:.65s;} .stagger>*:nth-child(8){animation-delay:.75s;}
+
+  /* ─ Weight Bar ─ */
+  .weight-visual{display:flex;flex-direction:column;gap:10px;width:100%;flex:1 1 auto;}
+  .weight-row{display:flex;align-items:center;gap:12px;animation:fadeUp .4s ease both;}
+  .weight-label{flex:1;font-size:.85rem;color:var(--ink-soft);}
+  .weight-bar-wrap{flex:2;background:var(--rule);border-radius:20px;height:12px;overflow:hidden;}
+  .weight-bar{height:100%;border-radius:20px;animation:growBar 1s ease both;}
+  .weight-val{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--ink-mid);width:48px;text-align:right;}
+
+  /* ─ Animations ─ */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes expandW{from{width:0}to{width:100%}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  @keyframes growBar{from{width:0}to{width:var(--w)}}
+  @keyframes popIn{0%{opacity:0;transform:scale(.7)}80%{transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+  @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  /* ─ Utilities ─ */
+  .text-sm{font-size:.85rem;} .text-xs{font-size:.78rem;}
+  .mt-1{margin-top:8px;} .mt-2{margin-top:14px;} .mb-1{margin-bottom:8px;}
+  strong{color:var(--ink);font-weight:600;} em{color:var(--accent2);font-style:italic;}
+
+  @media(max-width:900px){
+    .content-slide{padding:28px 24px 72px;}
+    .two-col{grid-template-columns:1fr;gap:14px;flex:0 0 auto;}
+    .three-col,.four-col{grid-template-columns:1fr 1fr;gap:10px;}
+    .app-grid{grid-template-columns:repeat(2,1fr);}
+    .flow-steps{flex-wrap:wrap;}
+  }
+
+  /* ─── Slide Footer ──────────────────────────────────── */
+  .slide-footer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: #999;
+    letter-spacing: .06em;
+    border-top: 1px solid var(--rule);
+    background: rgba(255,255,255,0.85);
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div class="progress-bar" id="pbar"></div>
+<div class="deck" id="deck">
+
+<!-- ══ SLIDE 1/88 – Unification ══════════════════════════ -->
+<div class="slide content-slide" id="s1">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Unification in Logic</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--accent3);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--accent3);">Definition</div>
+        <p>Unification is the process of making two different logical atomic expressions <strong>identical by finding a substitution</strong>. It is the foundation of resolution-based theorem proving.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">How It Works</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Find a substitution σ such that σ(E1) = σ(E2)</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>The substitution maps variables to terms</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Unification depends on the <strong>substitution process</strong></span></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Example</div>
+        <div class="formula" style="border-color:var(--accent3);color:var(--accent3);">King(x)  and  King(John)</div>
+        <div class="formula" style="border-color:var(--accent2);">Unifier: { x → John }</div>
+        <div class="formula" style="border-color:var(--accent3);color:var(--accent3);">Result: King(John) = King(John) ✅</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Applying substitution {x→John} makes both expressions identical.</p>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 300" style="width:100%;max-height:300px;animation:fadeIn .8s .2s ease both;">
+        <defs><marker id="arg" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#1a7a4a"/></marker></defs>
+        <rect x="0" y="0" width="300" height="300" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="150" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">UNIFICATION PROCESS</text>
+        <!-- Expression 1 -->
+        <rect x="30" y="42" width="110" height="38" rx="6" fill="#f0fff4" stroke="#1a7a4a" stroke-width="2"/>
+        <text x="85" y="56" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a7a4a">King(x)</text>
+        <text x="85" y="72" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#888" font-style="italic">Expression 1</text>
+        <!-- Expression 2 -->
+        <rect x="160" y="42" width="110" height="38" rx="6" fill="#f0f7ff" stroke="#1a3a6b" stroke-width="2"/>
+        <text x="215" y="56" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a3a6b">King(John)</text>
+        <text x="215" y="72" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#888" font-style="italic">Expression 2</text>
+        <!-- Arrows down to unifier -->
+        <line x1="85" y1="80" x2="130" y2="140" stroke="#1a7a4a" stroke-width="1.5" marker-end="url(#arg)"/>
+        <line x1="215" y1="80" x2="170" y2="140" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arg)"/>
+        <!-- Unifier -->
+        <rect x="80" y="140" width="140" height="44" rx="8" fill="#b8860b"/>
+        <text x="150" y="158" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">UNIFIER</text>
+        <text x="150" y="175" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#ffe">{ x → John }</text>
+        <!-- Result -->
+        <line x1="150" y1="184" x2="150" y2="212" stroke="#888" stroke-width="1.5" marker-end="url(#arg)"/>
+        <rect x="60" y="212" width="180" height="52" rx="8" fill="#0d0d0d"/>
+        <text x="150" y="233" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">King(John) = King(John)</text>
+        <text x="150" y="252" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#6f6" font-style="italic">Unified ✓</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">151 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 2/88 – Horn Clauses ════════════════════════ -->
+<div class="slide content-slide" id="s2">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Horn Clauses</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--accent3);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--accent3);">Definition</div>
+        <p>A Horn clause is a <strong>disjunction of literals with at most one positive literal</strong>. They form the basis of logic programming (PROLOG) and efficient theorem proving.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Forms of Horn Clauses</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Definite Clause:</strong> Exactly one positive literal — the head</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Goal Clause:</strong> No positive literals — queries</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Fact:</strong> Single positive literal with no body</span></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Example &amp; Equivalence</div>
+        <div class="formula" style="border-color:var(--accent3);color:var(--accent3);">(P1 ∧ P2 ∧ P3) → Q</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Implication form — if all premises hold, conclude Q</p>
+        <div class="formula">Equivalent: ¬P1 ∨ ¬P2 ∨ ¬P3 ∨ Q</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Clause form — one positive literal (Q), rest negative</p>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:12px;">Why Horn Clauses Matter</div>
+      <div class="three-col stagger" style="flex:0 0 auto;grid-template-columns:1fr;">
+        <div class="icon-card" style="border-color:var(--accent3);">
+          <div class="ic-icon">⚡</div>
+          <div class="ic-title" style="color:var(--accent3);">Efficient Resolution</div>
+          <p>Linear resolution (SLD) is complete for Horn clauses — makes theorem proving tractable.</p>
+        </div>
+        <div class="icon-card" style="border-color:var(--accent2);">
+          <div class="ic-icon">💻</div>
+          <div class="ic-title" style="color:var(--accent2);">PROLOG Foundation</div>
+          <p>PROLOG programs are essentially Horn clause logic databases — all rules are Horn clauses.</p>
+        </div>
+        <div class="icon-card" style="border-color:var(--gold);">
+          <div class="ic-icon">🧩</div>
+          <div class="ic-title" style="color:var(--gold);">Knowledge Representation</div>
+          <p>Rules, facts, and queries in knowledge bases naturally map to Horn clause form.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">152 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 3/88 – Rule-Based Deduction: Forward Chaining ═ -->
+<div class="slide content-slide" id="s3">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Rule-Based Deduction — Forward Chaining</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--teal);flex:0 0 auto;">
+        <div class="ib-label" style="color:var(--teal);">Forward Chaining</div>
+        <p>Starts with <strong>available facts</strong> and applies rules to infer conclusions iteratively. Data-driven, bottom-up reasoning.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">FOL Example</div>
+        <p class="text-sm" style="margin-bottom:8px;">Rule: <em>"If a boy is fast and tall, then he is a sports boy."</em></p>
+        <div class="formula" style="border-color:var(--teal);color:var(--teal);">∀(x): tall(x) ∧ fast(x) → sports_boy(x)</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Given tall(Ram) and fast(Ram) → derive sports_boy(Ram)</p>
+      </div>
+      <div class="success-box" style="flex:1 1 auto;border-color:var(--teal);">
+        <div class="sb-label" style="color:var(--teal);">Key Properties</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Complete:</strong> Will find all conclusions derivable from facts</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Monotonic:</strong> Facts only grow — never retracted</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Predictive:</strong> Best for generating new knowledge proactively</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 290 310" style="width:100%;max-height:310px;animation:fadeIn .8s .2s ease both;">
+        <defs><marker id="art2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#0d7a8a"/></marker></defs>
+        <rect x="0" y="0" width="290" height="310" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="145" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">FORWARD CHAINING (FOL)</text>
+        <rect x="40" y="34" width="210" height="36" rx="6" fill="#f0fffe" stroke="#0d7a8a" stroke-width="2"/>
+        <text x="145" y="48" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#0d7a8a">FACTS: tall(Ram), fast(Ram)</text>
+        <text x="145" y="63" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">Working Memory — initial state</text>
+        <line x1="145" y1="70" x2="145" y2="96" stroke="#888" stroke-width="1.5" marker-end="url(#art2)"/>
+        <rect x="30" y="96" width="230" height="46" rx="6" fill="#fff" stroke="#b8860b" stroke-width="1.5"/>
+        <text x="145" y="114" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#b8860b">MATCH: tall(x)∧fast(x) → sports_boy(x)</text>
+        <text x="145" y="132" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">x = Ram satisfies conditions</text>
+        <line x1="145" y1="142" x2="145" y2="168" stroke="#888" stroke-width="1.5" marker-end="url(#art2)"/>
+        <rect x="30" y="168" width="230" height="36" rx="6" fill="#fff" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="145" y="186" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b">FIRE: sports_boy(Ram) inferred</text>
+        <text x="145" y="200" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">New fact added to Working Memory</text>
+        <line x1="145" y1="204" x2="145" y2="228" stroke="#888" stroke-width="1.5" marker-end="url(#art2)"/>
+        <rect x="40" y="228" width="210" height="56" rx="8" fill="#0d7a8a"/>
+        <text x="145" y="250" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">CONCLUSION</text>
+        <text x="145" y="268" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#cef" font-style="italic">sports_boy(Ram) ✓</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">153 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 4/88 – Backward Chaining Revisited ══════════ -->
+<div class="slide content-slide" id="s4">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Rule-Based Deduction — Backward Chaining</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--teal);background:linear-gradient(135deg,#f0fffe,#fff);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--teal);">Backward Chaining</div>
+        <p>Starts with the <strong>goal state</strong> and works backward to find supporting conditions that prove it. Goal-driven, top-down reasoning.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Process Steps</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Set Goal:</strong> What do we want to prove?</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Find Rules:</strong> Which rules have the goal as conclusion?</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Sub-goals:</strong> Try to prove the rule's premises</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Recurse:</strong> Repeat until facts or failure</span></li>
+        </ul>
+      </div>
+      <div class="compare-bar" style="flex:1 1 auto;">
+        <div class="cb-side" style="background:linear-gradient(135deg,#f0fffe,#fff);">
+          <div class="cb-head" style="color:var(--teal);font-size:.72rem;">Forward Chaining</div>
+          <ul><li>Data → Conclusion</li><li>Explores everything</li><li>Predictive</li></ul>
+        </div>
+        <div class="cb-side" style="background:linear-gradient(135deg,#f0f7ff,#fff);">
+          <div class="cb-head" style="color:var(--accent2);font-size:.72rem;">Backward Chaining</div>
+          <ul><li>Goal → Supporting facts</li><li>Focused search</li><li>Diagnostic</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 290 310" style="width:100%;max-height:310px;animation:fadeIn .8s .2s ease both;">
+        <rect x="0" y="0" width="290" height="310" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="145" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">BACKWARD CHAINING</text>
+        <rect x="40" y="34" width="210" height="36" rx="6" fill="#f0f7ff" stroke="#1a3a6b" stroke-width="2"/>
+        <text x="145" y="52" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b">GOAL: sports_boy(Ram)?</text>
+        <text x="145" y="64" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">What do we want to prove?</text>
+        <line x1="145" y1="70" x2="145" y2="94" stroke="#888" stroke-width="1.5" marker-end="url(#art2)" stroke-dasharray="4,3"/>
+        <rect x="30" y="94" width="230" height="44" rx="6" fill="#fff" stroke="#b8860b" stroke-width="1.5"/>
+        <text x="145" y="112" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#b8860b">FIND RULE: tall(x)∧fast(x)→sports_boy(x)</text>
+        <text x="145" y="128" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">Rule has sports_boy as head → use it</text>
+        <line x1="145" y1="138" x2="145" y2="160" stroke="#888" stroke-width="1.5" marker-end="url(#art2)" stroke-dasharray="4,3"/>
+        <rect x="30" y="160" width="230" height="44" rx="6" fill="#fff" stroke="#0d7a8a" stroke-width="1.5"/>
+        <text x="145" y="177" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#0d7a8a">SUB-GOALS: tall(Ram)? AND fast(Ram)?</text>
+        <text x="145" y="193" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">Check facts database for both</text>
+        <line x1="145" y1="204" x2="145" y2="226" stroke="#888" stroke-width="1.5" marker-end="url(#art2)" stroke-dasharray="4,3"/>
+        <rect x="40" y="226" width="210" height="56" rx="8" fill="#1a3a6b"/>
+        <text x="145" y="248" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">PROVED ✓</text>
+        <text x="145" y="267" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#aac" font-style="italic">Both facts exist → goal proved</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">154 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 5/88 – Knowledge Acquisition ════════════════ -->
+<div class="slide content-slide" id="s5">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Knowledge Acquisition</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="flex:0 0 auto;">
+        <div class="ib-label">Definition</div>
+        <p>Knowledge Acquisition is the process of <strong>gathering and structuring knowledge</strong> from various sources to be used in AI systems.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Four Core Methods</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent)"></span><span><strong>Manual Methods:</strong> Expert interviews, case studies, observation</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Automated Methods:</strong> Data mining, web scraping</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Crowdsourcing:</strong> Wikipedia, open-source AI training datasets</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>NLP:</strong> Extracting meaning and rules from text automatically</span></li>
+        </ul>
+      </div>
+      <div class="highlight-box" style="flex:1 1 auto;">
+        <div class="hb-label">The Knowledge Bottleneck</div>
+        <p class="text-sm">The hardest part of building expert systems is acquiring knowledge from domain experts. Experts often struggle to articulate tacit knowledge — this is called the <strong>knowledge acquisition bottleneck</strong>.</p>
+      </div>
+    </div>
+    <div class="four-col stagger" style="grid-template-columns:1fr 1fr;flex:1 1 auto;">
+      <div class="icon-card" style="border-top:4px solid var(--accent);">
+        <div class="ic-icon">👨‍⚕️</div>
+        <div class="ic-title" style="color:var(--accent);">Human Experts</div>
+        <p>Interviews, surveys, observations. Extracting medical knowledge for diagnosis systems.</p>
+      </div>
+      <div class="icon-card" style="border-top:4px solid var(--accent2);">
+        <div class="ic-icon">🗄️</div>
+        <div class="ic-title" style="color:var(--accent2);">Databases &amp; Docs</div>
+        <p>Extracting structured data. Financial data for fraud detection systems.</p>
+      </div>
+      <div class="icon-card" style="border-top:4px solid var(--accent3);">
+        <div class="ic-icon">🤖</div>
+        <div class="ic-title" style="color:var(--accent3);">ML &amp; AI</div>
+        <p>Extracting patterns from big data. Training chatbots on customer interactions.</p>
+      </div>
+      <div class="icon-card" style="border-top:4px solid var(--gold);">
+        <div class="ic-icon">📡</div>
+        <div class="ic-title" style="color:var(--gold);">Sensor Data &amp; IoT</div>
+        <p>Real-time data from devices. Self-driving cars using sensor inputs.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">155 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 6/88 – Semantic Networks Revisited ══════════ -->
+<div class="slide content-slide" id="s6">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Semantic Networks — In Depth</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--gold);background:linear-gradient(135deg,#fffbf0,#fff);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--gold);">Definition</div>
+        <p>Semantic networks are an <strong>alternative to predicate logic</strong> as a form of knowledge representation — using graphs with labeled nodes and edges.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Example Facts</div>
+        <div class="formula" style="border-color:var(--gold);color:var(--gold);">Ram is a boy.</div>
+        <div class="formula" style="border-color:var(--gold);color:var(--gold);">Ram loves Sita.</div>
+        <div class="formula" style="border-color:var(--gold);color:var(--gold);">Ram's children: Luv and Kush.</div>
+      </div>
+      <div class="compare-bar" style="flex:1 1 auto;">
+        <div class="cb-side" style="background:linear-gradient(135deg,#f0fff4,#fff);">
+          <div class="cb-head" style="color:var(--accent3);font-size:.72rem;">✔ Advantages</div>
+          <ul><li>Easy to visualize</li><li>Efficient in space</li><li>Objects represented once</li><li>Supports inheritance</li></ul>
+        </div>
+        <div class="cb-side" style="background:linear-gradient(135deg,#fff8f8,#fff);">
+          <div class="cb-head" style="color:var(--accent);font-size:.72rem;">✘ Disadvantages</div>
+          <ul><li>Cannot represent negation</li><li>No quantification support</li><li>Cannot infer new info</li><li>Ambiguous semantics</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 310" style="width:100%;max-height:310px;animation:fadeIn .8s .2s ease both;">
+        <defs><marker id="argold" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#b8860b"/></marker></defs>
+        <rect x="0" y="0" width="300" height="310" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="150" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">SEMANTIC NETWORK: RAM</text>
+        <!-- RAM central -->
+        <ellipse cx="150" cy="140" rx="50" ry="28" fill="#b8860b"/>
+        <text x="150" y="145" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="14" fill="#fff" font-weight="600">Ram</text>
+        <!-- Boy -->
+        <ellipse cx="50" cy="58" rx="38" ry="22" fill="#fff" stroke="#1a3a6b" stroke-width="2"/>
+        <text x="50" y="63" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a3a6b">Boy</text>
+        <line x1="107" y1="122" x2="85" y2="79" stroke="#1a3a6b" stroke-width="1.8" marker-end="url(#argold)"/>
+        <text x="75" y="106" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a3a6b">is-a</text>
+        <!-- Sita -->
+        <ellipse cx="250" cy="58" rx="42" ry="22" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+        <text x="250" y="63" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#c0392b">Sita</text>
+        <line x1="193" y1="122" x2="218" y2="79" stroke="#c0392b" stroke-width="1.8" marker-end="url(#argold)"/>
+        <text x="208" y="106" font-family="'JetBrains Mono',monospace" font-size="9" fill="#c0392b">loves</text>
+        <!-- Luv -->
+        <ellipse cx="70" cy="240" rx="38" ry="22" fill="#fff" stroke="#1a7a4a" stroke-width="2"/>
+        <text x="70" y="245" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a7a4a">Luv</text>
+        <line x1="107" y1="162" x2="101" y2="218" stroke="#1a7a4a" stroke-width="1.8" marker-end="url(#argold)"/>
+        <text x="80" y="196" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a7a4a">child</text>
+        <!-- Kush -->
+        <ellipse cx="230" cy="240" rx="42" ry="22" fill="#fff" stroke="#1a7a4a" stroke-width="2"/>
+        <text x="230" y="245" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a7a4a">Kush</text>
+        <line x1="193" y1="162" x2="202" y2="218" stroke="#1a7a4a" stroke-width="1.8" marker-end="url(#argold)"/>
+        <text x="205" y="196" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a7a4a">child</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">157 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 7/88 – Frames Revisited ════════════════════ -->
+<div class="slide content-slide" id="s7">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Frames — Static Knowledge Structures</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--gold);background:linear-gradient(135deg,#fffbf0,#fff);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--gold);">Definition</div>
+        <p>A Frame is a <strong>static data structure</strong> used to represent well-understood situations in a group of <em>slots</em> (attributes) and <em>slot fillers</em> (values). Inspired by Minsky (1975).</p>
+      </div>
+      <div class="compare-bar" style="flex:1 1 auto;">
+        <div class="cb-side" style="background:linear-gradient(135deg,#f0fff4,#fff);">
+          <div class="cb-head" style="color:var(--accent3);font-size:.72rem;">✔ Advantages</div>
+          <ul>
+            <li>Groups related knowledge together — easier programming</li>
+            <li>Easy to set up new slots or properties</li>
+            <li>Default information and inheritance supported</li>
+            <li>Missing values detected automatically</li>
+          </ul>
+        </div>
+        <div class="cb-side" style="background:linear-gradient(135deg,#fff8f8,#fff);">
+          <div class="cb-head" style="color:var(--accent);font-size:.72rem;">✘ Disadvantages</div>
+          <ul>
+            <li>Frames for same object differ by perspective (person vs room)</li>
+            <li>No associated inference mechanism built in</li>
+            <li>Rigid schema — harder to represent dynamic knowledge</li>
+            <li>Inheritance conflicts difficult to resolve</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:12px;">Frame Example: Person</div>
+      <table class="styled-table" style="flex:1 1 auto;">
+        <thead><tr><th>Frame: PERSON</th><th>Slot</th><th>Value / Facet</th></tr></thead>
+        <tbody>
+          <tr><td>—</td><td><strong>isa</strong></td><td>Living-Being</td></tr>
+          <tr><td>—</td><td><strong>name</strong></td><td>String (required)</td></tr>
+          <tr><td>—</td><td><strong>age</strong></td><td>Integer (default: unknown)</td></tr>
+          <tr><td>—</td><td><strong>gender</strong></td><td>{Male, Female, Other}</td></tr>
+          <tr><td>—</td><td><strong>occupation</strong></td><td>String (default: student)</td></tr>
+          <tr><td>—</td><td><strong>children</strong></td><td>List of PERSON frames</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box" style="flex:0 0 auto;margin-top:10px;">
+        <div class="ib-label">Inheritance</div>
+        <p class="text-sm">Child frames inherit parent slots. A STUDENT frame inheriting from PERSON gets all person attributes automatically.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">159 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 8/88 – Conceptual Dependency ═══════════════ -->
+<div class="slide content-slide" id="s8">
+  <div class="label-strip ls-purple"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--purple)"></span>Conceptual Dependency &amp; Scripts</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--purple);background:linear-gradient(135deg,#f8f0ff,#fff);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--purple);">Definition</div>
+        <p>Conceptual Dependency (CD) is a theory of natural language understanding that represents meaning in a way <strong>independent of the language</strong> it is expressed in.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">CD Primitives (Core Actions)</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--purple)"></span><span><strong>PTRANS</strong> — Physical transfer: go, move</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span><strong>ATRANS</strong> — Abstract transfer: give, sell, buy</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span><strong>PROPEL</strong> — Apply force: push, kick, throw</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span><strong>MTRANS</strong> — Mental transfer: tell, explain, inform</span></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Key Components</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Actors &amp; Objects:</strong> Entities performing or receiving actions</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Dependencies:</strong> Relationships between actions and entities</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:12px;">Worked Example</div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title" style="color:var(--purple);">Sentence: "Ram gives a book to Shyam"</div>
+        <div class="formula" style="border-color:var(--purple);color:var(--purple);font-size:.9rem;">RAM  ATRANS (BOOK)  →  SHYAM</div>
+        <ul class="bullet-list" style="flex:0 0 auto;margin-top:10px;">
+          <li><span class="bull" style="background:var(--purple)"></span><span><strong>Action:</strong> ATRANS — transfer of ownership/relationship</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span><strong>Actor:</strong> Ram (the giver)</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span><strong>Recipient:</strong> Shyam (the receiver)</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span><strong>Object:</strong> Book (the transferred entity)</span></li>
+        </ul>
+      </div>
+      <div class="info-box" style="flex:1 1 auto;border-color:var(--purple);">
+        <div class="ib-label" style="color:var(--purple);">Why CD Matters</div>
+        <p class="text-sm">CD provides a <strong>language-independent</strong> representation — the same meaning expressed in English, Hindi, or French maps to the same CD structure. Foundation for NLP and dialogue systems.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">161 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 9/88 – Section: Fuzzy Logic ════════════════ -->
+<div class="slide section-cover" id="s9">
+  <div class="label-strip ls-fuzzy"></div>
+  <div class="section-number">Unit 5 · Part I</div>
+  <h2>Fuzzy Logic &amp;<br>Membership Functions</h2>
+  <div class="section-rule" style="background:var(--fuzzy);"></div>
+  <div class="section-desc">Beyond binary truth — computing with degrees of membership to handle uncertainty and imprecision in AI reasoning.</div>
+  <div class="icon-cluster"><span>🌊</span><span>📊</span><span>🎚️</span></div>
+  <div class="big-num">10</div>
+  <div class="slide-tag">164 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 10/88 – Fuzzy Logic Introduction ════════════ -->
+<div class="slide content-slide" id="s10">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Introduction to Fuzzy Logic</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="fuzzy-box" style="flex:0 0 auto;">
+        <div class="fb-label">Definition</div>
+        <p>Fuzzy Logic is an approach to computing based on <strong>"degrees of truth"</strong> rather than the usual binary true/false (1 or 0) logic. It handles <strong>uncertainty and imprecision</strong> in AI decision-making.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Traditional vs Fuzzy</div>
+        <div class="compare-bar" style="flex:0 0 auto;margin:8px 0 0;">
+          <div class="cb-side" style="background:linear-gradient(135deg,#f8f8f8,#fff);">
+            <div class="cb-head" style="color:var(--ink-mid);font-size:.72rem;">Traditional (Binary)</div>
+            <ul><li>True or False only</li><li>Precise, rigid</li><li>0 or 1</li></ul>
+          </div>
+          <div class="cb-side" style="background:linear-gradient(135deg,#fff8f0,#fff);">
+            <div class="cb-head" style="color:var(--fuzzy);font-size:.72rem;">Fuzzy Logic</div>
+            <ul><li>Degrees of truth</li><li>Flexible, adaptive</li><li>Any value in [0,1]</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Why Fuzzy Logic?</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Mimics <strong>human reasoning</strong> — humans rarely think in absolutes</span></li>
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Deals with <strong>imprecise, noisy, or uncertain data</strong></span></li>
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Creates <strong>flexible AI systems</strong> that handle real-world ambiguity</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 310" style="width:100%;max-height:310px;animation:fadeIn .8s .2s ease both;">
+        <defs><marker id="arfuz" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#e67e22"/></marker></defs>
+        <rect x="0" y="0" width="300" height="310" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="150" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">BINARY vs FUZZY TRUTH</text>
+        <!-- Binary axis -->
+        <text x="20" y="60" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">BINARY:</text>
+        <rect x="70" y="46" width="50" height="24" rx="4" fill="#c0392b"/>
+        <text x="95" y="62" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">FALSE</text>
+        <text x="125" y="62" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#888">|</text>
+        <rect x="140" y="46" width="50" height="24" rx="4" fill="#1a7a4a"/>
+        <text x="165" y="62" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">TRUE</text>
+        <text x="200" y="62" font-family="'JetBrains Mono',monospace" font-size="10" fill="#888">only 0 or 1</text>
+        <!-- Fuzzy scale -->
+        <text x="20" y="100" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">FUZZY:</text>
+        <defs>
+          <linearGradient id="fuzzyGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#c0392b"/>
+            <stop offset="50%" stop-color="#e67e22"/>
+            <stop offset="100%" stop-color="#1a7a4a"/>
+          </linearGradient>
+        </defs>
+        <rect x="70" y="86" width="200" height="24" rx="4" fill="url(#fuzzyGrad)"/>
+        <text x="72" y="102" font-family="'JetBrains Mono',monospace" font-size="8" fill="#fff">0.0</text>
+        <text x="164" y="102" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#fff">0.5</text>
+        <text x="264" y="102" text-anchor="right" font-family="'JetBrains Mono',monospace" font-size="8" fill="#fff">1.0</text>
+        <text x="170" y="125" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">continuous range [0,1]</text>
+        <!-- Membership function sketch -->
+        <text x="150" y="155" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">MEMBERSHIP FUNCTION: "TALL"</text>
+        <line x1="30" y1="255" x2="280" y2="255" stroke="#ccc" stroke-width="1"/>
+        <line x1="30" y1="165" x2="30" y2="260" stroke="#ccc" stroke-width="1"/>
+        <text x="28" y="170" text-anchor="end" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">1.0</text>
+        <text x="28" y="213" text-anchor="end" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">0.5</text>
+        <text x="28" y="257" text-anchor="end" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">0.0</text>
+        <!-- Trapezoid membership curve -->
+        <polyline points="30,255 90,255 140,170 200,170 260,255" stroke="#e67e22" stroke-width="2.5" fill="none"/>
+        <polyline points="30,255 90,255 140,170 200,170 260,255 30,255" stroke="none" fill="#e67e22" opacity=".15"/>
+        <text x="55" y="270" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">155cm</text>
+        <text x="125" y="270" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">170cm</text>
+        <text x="195" y="270" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">185cm</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">165 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 11/88 – Fuzzy Membership Functions ══════════ -->
+<div class="slide content-slide" id="s11">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Fuzzy Membership Functions</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="fuzzy-box" style="flex:0 0 auto;">
+        <div class="fb-label">What is a Membership Function?</div>
+        <p>A membership function maps each input value to a <strong>degree of membership</strong> in [0, 1] for a given fuzzy set. The shape determines how crisp values become fuzzy.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Common Shapes</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span><strong>Triangular:</strong> Rises and falls linearly — simple and fast</span></li>
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span><strong>Trapezoidal:</strong> Flat top for a range of full membership</span></li>
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span><strong>Gaussian:</strong> Bell curve — smooth transitions</span></li>
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span><strong>Sigmoid:</strong> S-curve — for open-ended sets (very tall, very hot)</span></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Example: Temperature Fuzzy Sets</div>
+        <div class="formula" style="border-color:var(--fuzzy);color:var(--fuzzy);">μ_Cold(28°C) = 0.0</div>
+        <div class="formula" style="border-color:var(--gold);color:var(--gold);">μ_Warm(28°C) = 0.2</div>
+        <div class="formula" style="border-color:var(--accent);color:var(--accent);">μ_Hot(28°C) = 0.8</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">28°C belongs to "Hot" with degree 0.8 and "Warm" with degree 0.2 simultaneously.</p>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 300" style="width:100%;max-height:300px;animation:fadeIn .9s .2s ease both;">
+        <rect x="0" y="0" width="300" height="300" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="150" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">MEMBERSHIP FUNCTIONS: TEMPERATURE</text>
+        <!-- Axes -->
+        <line x1="30" y1="250" x2="280" y2="250" stroke="#ccc" stroke-width="1.5"/>
+        <line x1="30" y1="40" x2="30" y2="255" stroke="#ccc" stroke-width="1.5"/>
+        <text x="28" y="46" text-anchor="end" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">1.0</text>
+        <text x="28" y="148" text-anchor="end" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">0.5</text>
+        <text x="28" y="252" text-anchor="end" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">0.0</text>
+        <!-- X labels -->
+        <text x="50" y="266" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">0°</text>
+        <text x="95" y="266" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">10°</text>
+        <text x="140" y="266" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">20°</text>
+        <text x="185" y="266" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">30°</text>
+        <text x="230" y="266" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">40°</text>
+        <text x="270" y="266" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">50°</text>
+        <!-- COLD - blue triangle -->
+        <polyline points="30,250 75,44 120,250" stroke="#2980b9" stroke-width="2.5" fill="none"/>
+        <polyline points="30,250 75,44 120,250 30,250" fill="#2980b9" opacity=".12"/>
+        <text x="60" y="120" font-family="'JetBrains Mono',monospace" font-size="9" fill="#2980b9">COLD</text>
+        <!-- WARM - green triangle -->
+        <polyline points="80,250 145,44 210,250" stroke="#1a7a4a" stroke-width="2.5" fill="none"/>
+        <polyline points="80,250 145,44 210,250 80,250" fill="#1a7a4a" opacity=".12"/>
+        <text x="132" y="90" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a7a4a">WARM</text>
+        <!-- HOT - orange triangle -->
+        <polyline points="165,250 230,44 280,250" stroke="#e67e22" stroke-width="2.5" fill="none"/>
+        <polyline points="165,250 230,44 280,250 165,250" fill="#e67e22" opacity=".12"/>
+        <text x="218" y="120" font-family="'JetBrains Mono',monospace" font-size="9" fill="#e67e22">HOT</text>
+        <!-- 28°C marker -->
+        <line x1="210" y1="40" x2="210" y2="250" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="213" y="140" font-family="'JetBrains Mono',monospace" font-size="9" fill="#c0392b">28°C</text>
+        <circle cx="210" cy="146" r="4" fill="#c0392b"/>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">166 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 12/88 – Section: Fuzzy Inference ════════════ -->
+<div class="slide section-cover" id="s12">
+  <div class="label-strip ls-fuzzy2"></div>
+  <div class="section-number">Unit 5 · Part II</div>
+  <h2>Fuzzy Inference &amp;<br>Decision Making</h2>
+  <div class="section-rule" style="background:var(--fuzzy2);"></div>
+  <div class="section-desc">How fuzzy systems turn vague inputs into actionable decisions — Mamdani and Sugeno inference methods.</div>
+  <div class="icon-cluster"><span>🔄</span><span>⚙️</span><span>🎯</span></div>
+  <div class="big-num">11</div>
+  <div class="slide-tag">195 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 13/88 – Fuzzy Inference System Overview ═════ -->
+<div class="slide content-slide" id="s13">
+  <div class="label-strip ls-fuzzy2"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy2)"></span>Fuzzy Inference System — Overview</h2>
+  <div class="slide-rule"></div>
+  <div class="flow-steps stagger">
+    <div class="flow-step" style="border-color:var(--fuzzy2);">
+      <div class="fs-icon">🔢</div>
+      <div class="fs-title" style="color:var(--fuzzy2);">Fuzzification</div>
+      <p><strong>Crisp → Fuzzy</strong><br>Convert crisp numeric inputs into degrees of membership using membership functions.</p>
+      <div class="formula" style="border-color:var(--fuzzy2);color:var(--fuzzy2);font-size:.72rem;margin-top:auto;">28°C → μ_Hot=0.8</div>
+    </div>
+    <div class="flow-step" style="border-color:var(--fuzzy);">
+      <div class="fs-icon">📋</div>
+      <div class="fs-title" style="color:var(--fuzzy);">Rule Evaluation</div>
+      <p><strong>IF-THEN logic</strong><br>Apply fuzzy rules. Use AND (min) or OR (max) to combine membership values.</p>
+      <div class="formula" style="border-color:var(--fuzzy);color:var(--fuzzy);font-size:.72rem;margin-top:auto;">min(0.8, 0.6) = 0.6</div>
+    </div>
+    <div class="flow-step" style="border-color:var(--gold);">
+      <div class="fs-icon">🔗</div>
+      <div class="fs-title" style="color:var(--gold);">Aggregation</div>
+      <p><strong>Combine outputs</strong><br>Combine all rule output fuzzy sets into a single aggregated fuzzy set using union (max).</p>
+      <div class="formula" style="border-color:var(--gold);color:var(--gold);font-size:.72rem;margin-top:auto;">max of all clipped sets</div>
+    </div>
+    <div class="flow-step" style="border-color:var(--accent3);">
+      <div class="fs-icon">🎯</div>
+      <div class="fs-title" style="color:var(--accent3);">Defuzzification</div>
+      <p><strong>Fuzzy → Crisp</strong><br>Convert the aggregated fuzzy set back to a single crisp output value (e.g., centroid method).</p>
+      <div class="formula" style="border-color:var(--accent3);color:var(--accent3);font-size:.72rem;margin-top:auto;">Centroid → 71.9%</div>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:14px;flex:0 0 auto;animation:fadeUp .5s .5s ease both;">
+    <div class="ib-label">Two Major FIS Methods</div>
+    <p class="text-sm"><strong>Mamdani:</strong> Output is a fuzzy set → requires defuzzification. Intuitive, used in expert systems. &nbsp;|&nbsp; <strong>Sugeno:</strong> Output is a crisp mathematical function → no defuzzification needed. Fast, used in control systems.</p>
+  </div>
+  <div class="slide-tag">198 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 14/88 – Mamdani Method ═════════════════════ -->
+<div class="slide content-slide" id="s14">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Mamdani Fuzzy Inference</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="fuzzy-box" style="flex:0 0 auto;">
+        <div class="fb-label">Air Conditioner Speed Control Example</div>
+        <p><strong>Inputs:</strong> Temperature (28°C), Humidity (70%)<br><strong>Output:</strong> Fan Speed (0–100%)</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Step-by-Step Execution</div>
+        <div class="timeline" style="flex:0 0 auto;">
+          <li><strong>Step 1 — Fuzzification:</strong> 28°C → μ_Hot=0.8, μ_Warm=0.2; 70% humidity → μ_High=0.6, μ_Medium=0.4</li>
+          <li><strong>Step 2 — Rule Evaluation:</strong> IF Hot AND High → Fan High. Strength = min(0.8, 0.6) = <strong>0.6</strong> → clip "High" at 0.6</li>
+          <li><strong>Step 3 — Rule 2:</strong> IF Warm OR Medium → Fan Medium. Strength = max(0.2, 0.4) = <strong>0.4</strong> → clip "Medium" at 0.4</li>
+          <li><strong>Step 3 — Aggregation:</strong> Union (max) of all clipped output fuzzy sets into one combined set</li>
+          <li><strong>Step 4 — Defuzzification:</strong> Centroid = Total Moment / Total Area = 463.75 / 6.45 = <strong>71.9%</strong> fan speed</li>
+        </div>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 290 310" style="width:100%;max-height:310px;animation:fadeIn .8s .2s ease both;">
+        <rect x="0" y="0" width="290" height="310" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="145" y="18" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">MAMDANI PIPELINE</text>
+        <!-- Step boxes -->
+        <rect x="20" y="28" width="250" height="38" rx="6" fill="#fff8f0" stroke="#e67e22" stroke-width="1.5"/>
+        <text x="145" y="45" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#e67e22">① FUZZIFICATION</text>
+        <text x="145" y="60" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">28°C → Hot=0.8, Warm=0.2</text>
+        <line x1="145" y1="66" x2="145" y2="82" stroke="#ccc" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <rect x="20" y="82" width="250" height="38" rx="6" fill="#fff8f0" stroke="#e67e22" stroke-width="1.5"/>
+        <text x="145" y="99" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#e67e22">② RULE EVALUATION</text>
+        <text x="145" y="114" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">AND=min, OR=max → clip output sets</text>
+        <line x1="145" y1="120" x2="145" y2="136" stroke="#ccc" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <rect x="20" y="136" width="250" height="38" rx="6" fill="#fff8f0" stroke="#b8860b" stroke-width="1.5"/>
+        <text x="145" y="153" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#b8860b">③ AGGREGATION</text>
+        <text x="145" y="168" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">Union (max) of all clipped sets</text>
+        <line x1="145" y1="174" x2="145" y2="190" stroke="#ccc" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <rect x="20" y="190" width="250" height="38" rx="6" fill="#fff8f0" stroke="#1a7a4a" stroke-width="1.5"/>
+        <text x="145" y="207" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a7a4a">④ DEFUZZIFICATION (Centroid)</text>
+        <text x="145" y="222" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">463.75 / 6.45 = 71.9%</text>
+        <line x1="145" y1="228" x2="145" y2="244" stroke="#ccc" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <rect x="40" y="244" width="210" height="46" rx="8" fill="#e67e22"/>
+        <text x="145" y="264" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">CRISP OUTPUT</text>
+        <text x="145" y="282" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#fff" font-weight="600">Fan Speed = 71.9% 🌀</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">200 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 15/88 – Sugeno Fuzzy Inference ══════════════ -->
+<div class="slide content-slide" id="s15">
+  <div class="label-strip ls-fuzzy2"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy2)"></span>Sugeno Fuzzy Inference</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--fuzzy2);flex:0 0 auto;">
+        <div class="ib-label" style="color:var(--fuzzy2);">Key Difference from Mamdani</div>
+        <p>Sugeno uses <strong>crisp mathematical functions</strong> instead of fuzzy sets as rule outputs — no aggregation or defuzzification step needed. Uses a weighted average instead.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Same AC Example — Sugeno Style</div>
+        <div class="formula" style="border-color:var(--fuzzy2);color:var(--fuzzy2);">Rule 1: IF Hot AND High → Fan Speed = 70%</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Weight = min(0.8, 0.6) = 0.6</p>
+        <div class="formula" style="border-color:var(--fuzzy);">Rule 2: IF Warm OR Medium → Fan Speed = 50%</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Weight = max(0.2, 0.4) = 0.4</p>
+        <div class="formula" style="border-color:var(--accent3);color:var(--accent3);margin-top:10px;">Final = (0.6×70 + 0.4×50) / (0.6+0.4) = 62% 🎯</div>
+      </div>
+      <div class="success-box" style="flex:1 1 auto;">
+        <div class="sb-label">Weighted Average Formula</div>
+        <div class="formula" style="border-color:var(--accent3);color:var(--accent3);">Output = Σ(wᵢ × zᵢ) / Σwᵢ</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Where wᵢ = rule firing strength, zᵢ = crisp output constant</p>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:12px;">Mamdani vs Sugeno</div>
+      <table class="styled-table" style="flex:1 1 auto;">
+        <thead><tr><th>Feature</th><th style="color:var(--fuzzy);">Mamdani</th><th style="color:var(--fuzzy2);">Sugeno</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Output type</strong></td><td>Fuzzy set</td><td>Crisp function</td></tr>
+          <tr><td><strong>Defuzzification</strong></td><td>Required (centroid)</td><td>Not needed</td></tr>
+          <tr><td><strong>Interpretability</strong></td><td>High — linguistic</td><td>Medium — mathematical</td></tr>
+          <tr><td><strong>Compute time</strong></td><td>Higher</td><td>Lower</td></tr>
+          <tr><td><strong>Best for</strong></td><td>Expert systems, explainability</td><td>Control problems, speed</td></tr>
+          <tr><td><strong>Rule output</strong></td><td>"Fan is Fast" (fuzzy)</td><td>"Fan = 70%" (crisp)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-tag">207 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 16/88 – Fuzzy Inference Conclusion ══════════ -->
+<div class="slide content-slide" id="s16">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Fuzzy Inference — Conclusion</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="big-quote" style="border-color:var(--fuzzy);">
+        <p>Fuzzy inference bridges the gap between ambiguity and action — transforming imprecise human descriptions into precise machine decisions.</p>
+        <div class="bq-source">— COMP 564, Unit 5</div>
+      </div>
+    </div>
+    <div>
+      <div class="four-col stagger" style="grid-template-columns:1fr 1fr;flex:1 1 auto;">
+        <div class="icon-card" style="border-top:4px solid var(--fuzzy);">
+          <div class="ic-icon">🗣️</div>
+          <div class="ic-title" style="color:var(--fuzzy);">Mamdani</div>
+          <p>Linguistic, intuitive. Best when rules must be explainable to humans.</p>
+        </div>
+        <div class="icon-card" style="border-top:4px solid var(--fuzzy2);">
+          <div class="ic-icon">⚡</div>
+          <div class="ic-title" style="color:var(--fuzzy2);">Sugeno</div>
+          <p>Math-driven, fast. Best for real-time control where speed matters.</p>
+        </div>
+        <div class="icon-card" style="border-top:4px solid var(--accent3);">
+          <div class="ic-icon">🔄</div>
+          <div class="ic-title" style="color:var(--accent3);">4-Step Pipeline</div>
+          <p>Fuzzify → Evaluate → Aggregate → Defuzzify. The universal FIS workflow.</p>
+        </div>
+        <div class="icon-card" style="border-top:4px solid var(--gold);">
+          <div class="ic-icon">🎯</div>
+          <div class="ic-title" style="color:var(--gold);">Key Insight</div>
+          <p>AND = min operator, OR = max operator in fuzzy rule evaluation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">209 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 17/88 – Section: Fuzzy Logic Applications ══ -->
+<div class="slide section-cover" id="s17">
+  <div class="label-strip ls-fuzzy"></div>
+  <div class="section-number">Unit 5 · Part III</div>
+  <h2>Applications of<br>Fuzzy Logic in AI</h2>
+  <div class="section-rule" style="background:var(--fuzzy);"></div>
+  <div class="section-desc">From NLP to robotics, medical diagnosis to smart homes — fuzzy logic powers intelligent decision-making across domains.</div>
+  <div class="icon-cluster"><span>🏥</span><span>🚗</span><span>🏭</span></div>
+  <div class="big-num">12</div>
+  <div class="slide-tag">211 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 18/88 – Fuzzy Logic Intro & Why ════════════ -->
+<div class="slide content-slide" id="s18">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Why Fuzzy Logic in AI?</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger" style="flex:1 1 auto;">
+    <div class="icon-card" style="border-top:5px solid var(--fuzzy);">
+      <div class="ic-icon">🧠</div>
+      <div class="ic-title" style="color:var(--fuzzy);">Mimics Human Reasoning</div>
+      <p>Humans naturally think in fuzzy terms — "it's quite hot today," "she's fairly tall," "the car is moving fast."</p>
+      <div class="formula" style="border-color:var(--fuzzy);color:var(--fuzzy);font-size:.75rem;margin-top:auto;">"Quite hot" → μ_Hot=0.75</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--fuzzy2);">
+      <div class="ic-icon">📊</div>
+      <div class="ic-title" style="color:var(--fuzzy2);">Handles Uncertainty</div>
+      <p>Deals with imprecise, noisy, or uncertain data that binary systems cannot handle gracefully.</p>
+      <div class="formula" style="border-color:var(--fuzzy2);color:var(--fuzzy2);font-size:.75rem;margin-top:auto;">Sensor noise → smooth fuzzy output</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent3);">
+      <div class="ic-icon">🔧</div>
+      <div class="ic-title" style="color:var(--accent3);">Flexible AI Models</div>
+      <p>Provides a way to create adaptive AI systems that handle partial information and gradual transitions.</p>
+      <div class="formula" style="border-color:var(--accent3);color:var(--accent3);font-size:.75rem;margin-top:auto;">Partial truth → graceful degradation</div>
+    </div>
+  </div>
+  <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:14px 0 8px;flex:0 0 auto;animation:fadeUp .5s .4s ease both;">Fuzzy Logic Application Areas</div>
+  <div class="app-grid stagger" style="flex:0 0 auto;grid-template-columns:repeat(6,1fr);">
+    <div class="app-card" style="border-top:3px solid var(--fuzzy);"><span class="app-icon">💬</span><span class="app-label">NLP &amp; Chatbots</span></div>
+    <div class="app-card" style="border-top:3px solid var(--accent2);"><span class="app-icon">🤖</span><span class="app-label">Robotics</span></div>
+    <div class="app-card" style="border-top:3px solid var(--accent);"><span class="app-icon">🏥</span><span class="app-label">Medical Diagnosis</span></div>
+    <div class="app-card" style="border-top:3px solid var(--gold);"><span class="app-icon">📷</span><span class="app-label">Image Processing</span></div>
+    <div class="app-card" style="border-top:3px solid var(--purple);"><span class="app-icon">🛒</span><span class="app-label">Recommendations</span></div>
+    <div class="app-card" style="border-top:3px solid var(--accent3);"><span class="app-icon">🏭</span><span class="app-label">Industrial Automation</span></div>
+  </div>
+  <div class="slide-tag">213 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 19/88 – Fuzzy in NLP & Robotics ════════════ -->
+<div class="slide content-slide" id="s19">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Fuzzy Logic in NLP &amp; Robotics</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="fuzzy-box" style="flex:0 0 auto;">
+        <div class="fb-label">Fuzzy Logic in NLP</div>
+        <p>Enhances AI's ability to understand <strong>vague, ambiguous, or subjective phrases</strong>. Used in sentiment analysis and chatbot systems.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Sentiment Analysis Example</div>
+        <div class="formula" style="border-color:var(--fuzzy);color:var(--fuzzy);">"This movie is pretty good" → Positive=0.7</div>
+        <div class="formula" style="border-color:var(--fuzzy2);color:var(--fuzzy2);">"I somewhat liked it" → Positive=0.5</div>
+        <div class="formula" style="border-color:var(--accent);color:var(--accent);">"Absolutely terrible!" → Negative=0.95</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Fuzzy degrees capture nuance better than binary positive/negative labels.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Key NLP Uses</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Sentiment analysis with gradual polarity scores</span></li>
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Intent classification in chatbots</span></li>
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Text categorization with partial membership</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="info-box" style="border-color:var(--fuzzy2);flex:0 0 auto;">
+        <div class="ib-label" style="color:var(--fuzzy2);">Fuzzy Logic in Robotics &amp; Autonomous Systems</div>
+        <p>Used in AI-driven decision-making for <strong>movement control, obstacle detection</strong>, and adaptation to changing environments.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Autonomous Vehicles — Case Study</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--fuzzy2)"></span><span>Adaptive <strong>cruise control</strong> — adjusts speed based on distance perception</span></li>
+          <li><span class="bull" style="background:var(--fuzzy2)"></span><span><strong>Steering and braking</strong> — smooth fuzzy control</span></li>
+          <li><span class="bull" style="background:var(--fuzzy2)"></span><span><strong>Real-time decisions</strong> in uncertain environments</span></li>
+        </ul>
+      </div>
+      <div class="success-box" style="flex:1 1 auto;">
+        <div class="sb-label">Fuzzy Rule Example</div>
+        <div class="formula" style="border-color:var(--accent3);color:var(--accent3);">IF distance is Close AND speed is Fast<br>THEN braking is Strong</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">217 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 20/88 – Fuzzy in Medical Diagnosis ══════════ -->
+<div class="slide content-slide" id="s20">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Fuzzy Logic in Medical Diagnosis</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="fuzzy-box" style="flex:0 0 auto;">
+        <div class="fb-label">Application</div>
+        <p>Used for AI-driven diagnostic systems to <strong>analyze symptoms and provide probability-based disease predictions</strong>. Also helps in patient monitoring and AI-assisted treatment planning.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Diabetes Risk Prediction — Case Study</div>
+        <p class="text-sm">AI-based fuzzy logic systems predict diabetes risk based on multiple health parameters.</p>
+        <div class="formula" style="border-color:var(--fuzzy);color:var(--fuzzy);">Input: glucose=7.2, BMI=28, age=45, BP=130</div>
+        <div class="formula">Fuzzify each input → apply rules</div>
+        <div class="formula" style="border-color:var(--accent);color:var(--accent);">Output: Diabetes Risk = 0.72 (High)</div>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Why Fuzzy for Medical AI?</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Medical conditions are rarely binary — symptoms exist on a spectrum</span></li>
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Handles <strong>missing or uncertain</strong> patient data gracefully</span></li>
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Decisions are <strong>explainable</strong> to clinicians</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 290 310" style="width:100%;max-height:310px;animation:fadeIn .8s .2s ease both;">
+        <rect x="0" y="0" width="290" height="310" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="145" y="18" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">FUZZY MEDICAL DIAGNOSIS</text>
+        <!-- Parameters -->
+        <rect x="10" y="30" width="130" height="30" rx="5" fill="#fff8f0" stroke="#e67e22"/>
+        <text x="75" y="50" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#e67e22">Glucose Level</text>
+        <rect x="150" y="30" width="130" height="30" rx="5" fill="#fff8f0" stroke="#e67e22"/>
+        <text x="215" y="50" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#e67e22">BMI Value</text>
+        <rect x="10" y="72" width="130" height="30" rx="5" fill="#fff8f0" stroke="#e67e22"/>
+        <text x="75" y="92" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#e67e22">Blood Pressure</text>
+        <rect x="150" y="72" width="130" height="30" rx="5" fill="#fff8f0" stroke="#e67e22"/>
+        <text x="215" y="92" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#e67e22">Patient Age</text>
+        <!-- Fuzzification block -->
+        <line x1="75" y1="102" x2="120" y2="138" stroke="#e67e22" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <line x1="215" y1="102" x2="170" y2="138" stroke="#e67e22" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <rect x="60" y="138" width="170" height="36" rx="6" fill="#e67e22"/>
+        <text x="145" y="155" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">FUZZIFICATION</text>
+        <text x="145" y="168" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#ffe" font-style="italic">Crisp → Fuzzy degrees</text>
+        <!-- Rule engine -->
+        <line x1="145" y1="174" x2="145" y2="194" stroke="#888" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <rect x="40" y="194" width="210" height="36" rx="6" fill="#fff" stroke="#c0392b" stroke-width="1.5"/>
+        <text x="145" y="212" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#c0392b">FUZZY RULE ENGINE</text>
+        <text x="145" y="224" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888">IF glucose_high AND BMI_obese → risk_high</text>
+        <!-- Output -->
+        <line x1="145" y1="230" x2="145" y2="248" stroke="#888" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <rect x="40" y="248" width="210" height="48" rx="8" fill="#c0392b"/>
+        <text x="145" y="267" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">RISK ASSESSMENT</text>
+        <text x="145" y="286" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#fcc" font-weight="600">Diabetes Risk: 0.72 (High) 🏥</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">220 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 21/88 – Fuzzy in Image, Recommendations, IoT ═ -->
+<div class="slide content-slide" id="s21">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Fuzzy Logic in Image Processing, Recommendations &amp; IoT</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger" style="flex:1 1 auto;">
+    <div class="icon-card" style="border-top:5px solid var(--gold);">
+      <div class="ic-icon">📷</div>
+      <div class="ic-title" style="color:var(--gold);">Image &amp; Pattern Recognition</div>
+      <p>Enhances AI's ability to recognize objects, faces, and handwriting. Helps in biometric authentication, security systems, and computer vision.</p>
+      <div class="formula" style="border-color:var(--gold);color:var(--gold);font-size:.75rem;margin-top:auto;">Facial Recognition: adjust recognition levels dynamically via fuzzy rules</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--purple);">
+      <div class="ic-icon">🛒</div>
+      <div class="ic-title" style="color:var(--purple);">Recommendation Systems</div>
+      <p>Amazon and Netflix use fuzzy logic for personalized recommendations — determines product similarity based on fuzzy ratings and user preferences.</p>
+      <div class="formula" style="border-color:var(--purple);color:var(--purple);font-size:.75rem;margin-top:auto;">similarity(UserA, UserB) = 0.82</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--teal);">
+      <div class="ic-icon">🏠</div>
+      <div class="ic-title" style="color:var(--teal);">Smart Home &amp; IoT</div>
+      <p>AI-powered smart home devices use fuzzy logic to adjust lighting, temperature, and security levels dynamically based on sensor readings.</p>
+      <div class="formula" style="border-color:var(--teal);color:var(--teal);font-size:.75rem;margin-top:auto;">IF temp_somewhat_cold → heating_medium</div>
+    </div>
+  </div>
+  <div class="two-col" style="flex:0 0 auto;margin-top:14px;animation:fadeUp .5s .4s ease both;">
+    <div class="fuzzy-box" style="flex:1 1 auto;margin:0;">
+      <div class="fb-label">Industrial Automation</div>
+      <p class="text-sm">AI-driven control systems in manufacturing — temperature regulation, quality control, and predictive maintenance. Robotic arms use fuzzy logic for precise assembly line operations.</p>
+    </div>
+    <div class="info-box" style="flex:1 1 auto;margin:0;border-color:var(--fuzzy2);">
+      <div class="ib-label" style="color:var(--fuzzy2);">Smart Thermostat Example</div>
+      <p class="text-sm"><strong>IF</strong> temperature is <em>somewhat cold</em> AND time is <em>late night</em> <strong>THEN</strong> heating is <em>medium</em> — AI-based thermostats adjust using fuzzy temperature readings.</p>
+    </div>
+  </div>
+  <div class="slide-tag">222 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 22/88 – Fuzzy Logic Advantages & Limitations ═ -->
+<div class="slide content-slide" id="s22">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Fuzzy Logic — Advantages &amp; Limitations</h2>
+  <div class="slide-rule"></div>
+  <div class="compare-bar stagger">
+    <div class="cb-side" style="background:linear-gradient(135deg,#f0fff4,#fff);">
+      <div class="cb-head" style="color:var(--accent3);">✔ Advantages</div>
+      <ul>
+        <li>Handles <strong>uncertainty and noisy data</strong> gracefully</li>
+        <li>Mimics <strong>human decision-making</strong> naturally</li>
+        <li>Allows <strong>flexible and adaptive</strong> AI models</li>
+        <li>Works with <strong>incomplete information</strong> — doesn't break on missing data</li>
+        <li>Rules are <strong>interpretable</strong> — humans can understand and validate them</li>
+        <li>Easy to incorporate <strong>domain expert knowledge</strong> as linguistic rules</li>
+      </ul>
+    </div>
+    <div class="cb-side" style="background:linear-gradient(135deg,#fff8f8,#fff);">
+      <div class="cb-head" style="color:var(--accent);">✘ Limitations</div>
+      <ul>
+        <li>Requires <strong>expert knowledge</strong> to define membership functions and rules</li>
+        <li>Computationally complex for <strong>large-scale problems</strong></li>
+        <li>Cannot always <strong>guarantee optimal results</strong></li>
+        <li>Membership function design is <strong>subjective</strong> — varies by domain expert</li>
+        <li>Does not <strong>learn from data</strong> automatically (unlike ML)</li>
+        <li>Performance is only as good as the <strong>quality of rules</strong> defined</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-tag">226 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 23/88 – Fuzzy Logic vs ML ══════════════════ -->
+<div class="slide content-slide" id="s23">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Fuzzy Logic vs Machine Learning in AI</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="compare-bar" style="flex:0 0 auto;">
+        <div class="cb-side" style="background:linear-gradient(135deg,#fff8f0,#fff);">
+          <div class="cb-head" style="color:var(--fuzzy);">Fuzzy Logic</div>
+          <ul>
+            <li><strong>Rule-based</strong>, interpretable</li>
+            <li>Human-like reasoning</li>
+            <li>No training data needed</li>
+            <li>Expert knowledge → rules</li>
+            <li>Works with small data</li>
+          </ul>
+        </div>
+        <div class="cb-side" style="background:linear-gradient(135deg,#f0f7ff,#fff);">
+          <div class="cb-head" style="color:var(--fuzzy2);">Machine Learning</div>
+          <ul>
+            <li><strong>Data-driven</strong>, model-dependent</li>
+            <li>Requires training process</li>
+            <li>Large datasets needed</li>
+            <li>Learns rules from data</li>
+            <li>Improves over time</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box" style="flex:1 1 auto;border-color:var(--fuzzy2);margin-top:12px;">
+        <div class="ib-label" style="color:var(--fuzzy2);">Hybrid AI Models</div>
+        <p class="text-sm">Fuzzy logic can be <strong>combined with AI/ML models</strong> to enhance decision-making in uncertain environments. Neuro-fuzzy systems (ANFIS) learn membership functions from data while maintaining interpretability.</p>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 280 310" style="width:100%;max-height:310px;animation:fadeIn .8s .2s ease both;">
+        <rect x="0" y="0" width="280" height="310" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="140" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">HYBRID: FUZZY + NEURAL</text>
+        <!-- Fuzzy -->
+        <ellipse cx="80" cy="100" rx="65" ry="40" fill="#e67e22" opacity=".85"/>
+        <text x="80" y="95" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">FUZZY</text>
+        <text x="80" y="112" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#ffe">Logic</text>
+        <!-- Neural -->
+        <ellipse cx="200" cy="100" rx="65" ry="40" fill="#2980b9" opacity=".85"/>
+        <text x="200" y="95" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">NEURAL</text>
+        <text x="200" y="112" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#ddf">Network</text>
+        <!-- Intersection -->
+        <text x="140" y="100" text-anchor="middle" font-family="'Playfair Display',serif" font-size="18" fill="#fff" font-weight="900">∩</text>
+        <!-- ANFIS Result -->
+        <rect x="55" y="170" width="170" height="52" rx="8" fill="#0d0d0d"/>
+        <text x="140" y="191" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">ANFIS</text>
+        <text x="140" y="208" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#aaa">Adaptive Neuro-Fuzzy</text>
+        <line x1="100" y1="140" x2="120" y2="170" stroke="#888" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <line x1="180" y1="140" x2="160" y2="170" stroke="#888" stroke-width="1.5" marker-end="url(#arfuz)"/>
+        <!-- Benefits -->
+        <rect x="30" y="248" width="100" height="44" rx="6" fill="#fff" stroke="#e67e22"/>
+        <text x="80" y="266" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#e67e22">Interpretable</text>
+        <text x="80" y="282" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888">Fuzzy rules</text>
+        <rect x="150" y="248" width="100" height="44" rx="6" fill="#fff" stroke="#2980b9"/>
+        <text x="200" y="266" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#2980b9">Self-learning</text>
+        <text x="200" y="282" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888">From data</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">228 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 24/88 – Developing a Fuzzy AI System ════════ -->
+<div class="slide content-slide" id="s24">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>How to Develop a Fuzzy AI System</h2>
+  <div class="slide-rule"></div>
+  <div class="flow-steps stagger">
+    <div class="flow-step" style="border-color:var(--fuzzy);">
+      <div class="fs-icon">📝</div>
+      <div class="fs-title" style="color:var(--fuzzy);">① Define Variables</div>
+      <p>Identify input and output fuzzy variables. Define their linguistic labels.</p>
+      <div class="formula" style="border-color:var(--fuzzy);color:var(--fuzzy);font-size:.72rem;margin-top:auto;">temp={Cold, Warm, Hot}</div>
+    </div>
+    <div class="flow-step" style="border-color:var(--gold);">
+      <div class="fs-icon">📐</div>
+      <div class="fs-title" style="color:var(--gold);">② Design Functions</div>
+      <p>Create membership functions for each linguistic label — triangular, trapezoidal, or Gaussian.</p>
+      <div class="formula" style="border-color:var(--gold);color:var(--gold);font-size:.72rem;margin-top:auto;">μ_Hot(x) = trapezoid(25,35,∞)</div>
+    </div>
+    <div class="flow-step" style="border-color:var(--fuzzy2);">
+      <div class="fs-icon">📋</div>
+      <div class="fs-title" style="color:var(--fuzzy2);">③ Create Rules</div>
+      <p>Write IF-THEN fuzzy rules based on domain expert knowledge.</p>
+      <div class="formula" style="border-color:var(--fuzzy2);color:var(--fuzzy2);font-size:.72rem;margin-top:auto;">IF Hot AND High → Fast</div>
+    </div>
+    <div class="flow-step" style="border-color:var(--accent2);">
+      <div class="fs-icon">🔄</div>
+      <div class="fs-title" style="color:var(--accent2);">④ Fuzzify &amp; Infer</div>
+      <p>Apply fuzzification to inputs, evaluate rules, and aggregate outputs.</p>
+      <div class="formula" style="border-color:var(--accent2);font-size:.72rem;margin-top:auto;">Mamdani or Sugeno method</div>
+    </div>
+    <div class="flow-step" style="border-color:var(--accent3);">
+      <div class="fs-icon">🎯</div>
+      <div class="fs-title" style="color:var(--accent3);">⑤ Defuzzify</div>
+      <p>Convert fuzzy output to crisp actionable value using centroid or weighted average.</p>
+      <div class="formula" style="border-color:var(--accent3);color:var(--accent3);font-size:.72rem;margin-top:auto;">Crisp output = action</div>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:14px;flex:0 0 auto;animation:fadeUp .5s .6s ease both;">
+    <div class="ib-label">Real-World Note</div>
+    <p class="text-sm">AI assistants like <strong>Alexa &amp; Google Assistant</strong> use fuzzy logic for user-friendly responses — handling the ambiguity in natural language requests through degrees of intent matching.</p>
+  </div>
+  <div class="slide-tag">232 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 25/88 – Fuzzy Logic Summary ════════════════ -->
+<div class="slide content-slide" id="s25">
+  <div class="label-strip ls-fuzzy"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--fuzzy)"></span>Fuzzy Logic — Summary</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="big-quote" style="border-color:var(--fuzzy);">
+        <p>Fuzzy logic enhances AI by making it more adaptable and human-like. Used in multiple domains — NLP, robotics, medicine, automation, and IoT — it bridges the gap between precise computation and imprecise human reasoning.</p>
+        <div class="bq-source">— COMP 564, Unit 5</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="flex:0 0 auto;background:linear-gradient(135deg,#fff8f0,#fff);border-color:var(--fuzzy);">
+        <div class="card-title" style="color:var(--fuzzy);">Fuzzy Logic at a Glance</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <span class="tag-chip" style="border-color:var(--fuzzy);color:var(--fuzzy);">Degrees of Truth</span>
+          <span class="tag-chip" style="border-color:var(--fuzzy2);color:var(--fuzzy2);">Membership Functions</span>
+          <span class="tag-chip">Fuzzification</span>
+          <span class="tag-chip">Defuzzification</span>
+          <span class="tag-chip" style="border-color:var(--fuzzy);color:var(--fuzzy);">Mamdani</span>
+          <span class="tag-chip" style="border-color:var(--fuzzy2);color:var(--fuzzy2);">Sugeno</span>
+          <span class="tag-chip">Centroid Method</span>
+          <span class="tag-chip">ANFIS</span>
+        </div>
+      </div>
+      <div class="fact-strip" style="flex:0 0 auto;margin-top:12px;">
+        <div class="fact-item"><div class="fact-val" style="color:var(--fuzzy);">[0,1]</div><div class="fact-label">Truth Range</div></div>
+        <div class="fact-item"><div class="fact-val" style="color:var(--fuzzy2);">4</div><div class="fact-label">FIS Steps</div></div>
+        <div class="fact-item"><div class="fact-val" style="color:var(--accent3);">∞</div><div class="fact-label">Applications</div></div>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Future of Fuzzy Logic</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--fuzzy)"></span><span>Major role in <strong>AI-driven automation, healthcare, IoT</strong></span></li>
+          <li><span class="bull" style="background:var(--fuzzy2)"></span><span>Growing research in <strong>Fuzzy + Neural Network</strong> hybrid models</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Integration with <strong>deep learning</strong> for explainable AI</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">233 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 26/88 – Section: Expert Systems vs ML ═══════ -->
+<div class="slide section-cover" id="s26">
+  <div class="label-strip ls-blue"></div>
+  <div class="section-number">Unit 5 · Part IV</div>
+  <h2>Expert Systems vs<br>Machine Learning</h2>
+  <div class="section-rule" style="background:var(--accent2);"></div>
+  <div class="section-desc">A comprehensive comparison of two foundational paradigms in AI — rule-based knowledge systems vs data-driven learning.</div>
+  <div class="icon-cluster"><span>📚</span><span>⚖️</span><span>🤖</span></div>
+  <div class="big-num">13</div>
+  <div class="slide-tag">234 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 27/88 – ES vs ML: Definition & Approach ════ -->
+<div class="slide content-slide" id="s27">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Expert Systems vs ML — Definition &amp; Approach</h2>
+  <div class="slide-rule"></div>
+  <div class="compare-bar stagger">
+    <div class="cb-side" style="background:linear-gradient(135deg,#f0f7ff,#fff);">
+      <div class="cb-head" style="color:var(--accent2);">🧠 Expert Systems</div>
+      <ul>
+        <li><strong>Rule-based AI</strong> that mimics human expert decision-making using predefined rules and knowledge bases</li>
+        <li>Relies on <strong>IF-THEN logic</strong> rather than learning from data</li>
+        <li>Uses a <strong>knowledge base</strong> and inference engine to mimic human decision-making</li>
+        <li>Requires <strong>structured knowledge</strong> provided by domain experts</li>
+        <li>Static — requires <strong>manual updates</strong> when new knowledge is needed</li>
+        <li>High explainability — decisions based on <strong>clear, human-understandable rules</strong></li>
+      </ul>
+    </div>
+    <div class="cb-side" style="background:linear-gradient(135deg,#f8f0ff,#fff);">
+      <div class="cb-head" style="color:var(--purple);">🤖 Machine Learning</div>
+      <ul>
+        <li><strong>Data-driven AI</strong> that identifies patterns and makes predictions based on training data</li>
+        <li>Improves over time <strong>without explicit programming</strong></li>
+        <li>Uses <strong>algorithms to learn patterns</strong> from data and make predictions</li>
+        <li>Requires <strong>large amounts of data</strong> to learn and improve</li>
+        <li>Dynamic — can <strong>adapt and improve</strong> with more data automatically</li>
+        <li>Often low explainability — especially in <strong>deep learning models</strong></li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-tag">235 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 28/88 – ES vs ML: Full Comparison Table ════ -->
+<div class="slide content-slide" id="s28">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Expert Systems vs ML — Full Comparison</h2>
+  <div class="slide-rule"></div>
+  <table class="styled-table stagger">
+    <thead><tr><th>#</th><th>Dimension</th><th style="color:#aac;">Expert Systems</th><th style="color:#dcc;">Machine Learning</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>Approach</strong></td><td>Knowledge Base + Inference Engine</td><td>Algorithms learn from data</td></tr>
+      <tr><td>2</td><td><strong>Data Dependency</strong></td><td>Structured expert knowledge</td><td>Large training datasets</td></tr>
+      <tr><td>3</td><td><strong>Adaptability</strong></td><td>Static — manual rule updates</td><td>Dynamic — improves with data</td></tr>
+      <tr><td>4</td><td><strong>Explainability</strong></td><td>High — clear, understandable rules</td><td>Often low — black box models</td></tr>
+      <tr><td>5</td><td><strong>Technologies</strong></td><td>Rule engines, MYCIN, DENDRAL, XCON</td><td>Neural nets, deep learning, RL</td></tr>
+      <tr><td>6</td><td><strong>Applications</strong></td><td>Medical diagnosis, troubleshooting, finance</td><td>Image recognition, NLP, recommendations</td></tr>
+      <tr><td>7</td><td><strong>Human Intervention</strong></td><td>Requires expert input to update rules</td><td>Minimal once trained</td></tr>
+      <tr><td>8</td><td><strong>Performance Over Time</strong></td><td>Same unless manually updated</td><td>Improves with more data &amp; training</td></tr>
+      <tr><td>9</td><td><strong>Best Example</strong></td><td>MYCIN (medical diagnosis)</td><td>Google Translate (NLP)</td></tr>
+    </tbody>
+  </table>
+  <div class="slide-tag">236 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 29/88 – ES vs ML: Conclusion ═══════════════ -->
+<div class="slide content-slide" id="s29">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Expert Systems vs ML — Conclusion</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="big-quote">
+        <p>Expert systems are useful when expert knowledge is well-defined and explainability is critical. Machine learning is preferable for tasks involving large datasets, complex patterns, and situations where adaptation over time is necessary.</p>
+        <div class="bq-source">— COMP 564, Unit 5</div>
+      </div>
+    </div>
+    <div>
+      <div class="compare-bar" style="flex:0 0 auto;">
+        <div class="cb-side" style="background:linear-gradient(135deg,#f0f7ff,#fff);">
+          <div class="cb-head" style="color:var(--accent2);font-size:.72rem;">Use Expert Systems When…</div>
+          <ul>
+            <li>Expert knowledge is well-defined</li>
+            <li>Explainability is critical (legal, medical)</li>
+            <li>Domain is stable and well-understood</li>
+            <li>Training data is scarce</li>
+          </ul>
+        </div>
+        <div class="cb-side" style="background:linear-gradient(135deg,#f8f0ff,#fff);">
+          <div class="cb-head" style="color:var(--purple);font-size:.72rem;">Use Machine Learning When…</div>
+          <ul>
+            <li>Large datasets are available</li>
+            <li>Patterns are complex and non-obvious</li>
+            <li>System must adapt over time</li>
+            <li>Speed of development matters</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="flex:1 1 auto;margin-top:10px;">
+        <div class="card-title">The Future: Hybrid Systems</div>
+        <p class="text-sm">Modern AI increasingly combines <strong>rule-based reasoning</strong> with <strong>machine learning</strong> — using expert systems for transparent reasoning and ML for pattern recognition. Examples include:</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+          <span class="tag-chip">Neural-Symbolic AI</span>
+          <span class="tag-chip">Knowledge Graphs + LLMs</span>
+          <span class="tag-chip">Neuro-Fuzzy Systems</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">238 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 30/88 – COMP 564 Final Summary ══════════════ -->
+<div class="slide content-slide" id="s30">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>COMP 564 — Complete Course Summary</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:10px;">Units 3–4: Knowledge &amp; Reasoning</div>
+      <ul class="bullet-list" style="flex:0 0 auto;">
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Logic:</strong> PL, FOL, HOL — formal reasoning foundations</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>KR Types:</strong> Logical, Production Rules, Semantic Nets, Frames</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>ATP:</strong> DPLL, Term Rewriting, Saturation</span></li>
+        <li><span class="bull" style="background:var(--teal)"></span><span><strong>Rule-Based Systems:</strong> KB + Inference Engine + Working Memory</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Expert Systems:</strong> MYCIN, DENDRAL, XCON</span></li>
+        <li><span class="bull" style="background:var(--purple)"></span><span><strong>Unification, Horn Clauses, CD Theory</strong></span></li>
+      </ul>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--fuzzy);margin:14px 0 10px;">Unit 5: Fuzzy Logic &amp; Applications</div>
+      <ul class="bullet-list" style="flex:0 0 auto;">
+        <li><span class="bull" style="background:var(--fuzzy)"></span><span><strong>Membership Functions:</strong> Triangular, Trapezoidal, Gaussian</span></li>
+        <li><span class="bull" style="background:var(--fuzzy)"></span><span><strong>Mamdani FIS:</strong> 4-step pipeline with defuzzification</span></li>
+        <li><span class="bull" style="background:var(--fuzzy2)"></span><span><strong>Sugeno FIS:</strong> Weighted average, no defuzzification</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Expert Systems vs ML:</strong> Trade-offs and hybrid future</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="fact-strip" style="flex:0 0 auto;">
+        <div class="fact-item"><div class="fact-val" style="color:var(--accent);">238</div><div class="fact-label">Total Pages</div></div>
+        <div class="fact-item"><div class="fact-val" style="color:var(--accent2);">5</div><div class="fact-label">Major Units</div></div>
+        <div class="fact-item"><div class="fact-val" style="color:var(--fuzzy);">∞</div><div class="fact-label">AI Applications</div></div>
+      </div>
+      <div class="card" style="flex:1 1 auto;margin-top:12px;background:linear-gradient(135deg,#f0f7ff,#fff);border-color:var(--accent2);">
+        <div class="card-title" style="color:var(--accent2);">The Grand Picture</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <span class="tag-chip" style="border-color:var(--accent);color:var(--accent);">Propositional Logic</span>
+          <span class="tag-chip" style="border-color:var(--accent2);color:var(--accent2);">First-Order Logic</span>
+          <span class="tag-chip" style="border-color:var(--gold);color:var(--gold);">Bayesian Networks</span>
+          <span class="tag-chip" style="border-color:var(--teal);color:var(--teal);">Rule-Based Systems</span>
+          <span class="tag-chip" style="border-color:var(--accent3);color:var(--accent3);">Expert Systems</span>
+          <span class="tag-chip" style="border-color:var(--fuzzy);color:var(--fuzzy);">Fuzzy Logic</span>
+          <span class="tag-chip" style="border-color:var(--purple);color:var(--purple);">Theorem Proving</span>
+          <span class="tag-chip" style="border-color:var(--accent2);color:var(--accent2);">Knowledge Graphs</span>
+          <span class="tag-chip">MLN</span>
+          <span class="tag-chip">ANFIS</span>
+        </div>
+        <div class="info-box" style="margin-top:12px;flex:0 0 auto;border-color:var(--gold);">
+          <div class="ib-label" style="color:var(--gold);">End of COMP 564 Slides</div>
+          <p class="text-sm">All 238 pages covered across three slide decks. Use arrow keys or swipe to navigate. Good luck with your studies! 🎓</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">238 / 238</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+</div><!-- end deck -->
+
+<div class="nav">
+  <button onclick="go(-1)">← Prev</button>
+  <span id="slide-counter">151 / 238</span>
+  <button onclick="go(1)">Next →</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let cur = 0;
+const startSlide = 151;
+function show(n) {
+  slides[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(slides.length - 1, n));
+  slides[cur].classList.add('active');
+  document.getElementById('slide-counter').textContent = `${startSlide + cur} / 238`;
+  document.getElementById('pbar').style.width = `${((startSlide + cur) / 238) * 100}%`;
+  const el = slides[cur]; el.style.animation='none'; el.offsetHeight; el.style.animation='';
+}
+function go(dir) { show(cur + dir); }
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowRight'||e.key==='ArrowDown') go(1);
+  if (e.key==='ArrowLeft'||e.key==='ArrowUp') go(-1);
+});
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+document.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+show(0);
+</script>
+</body>
+</html>

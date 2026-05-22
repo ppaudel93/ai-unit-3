@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMP 564 – Slides 51–150</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --ink-soft: #2a2a2a;
+    --ink-mid: #444;
+    --accent: #c0392b;
+    --accent2: #1a3a6b;
+    --accent3: #1a7a4a;
+    --gold: #b8860b;
+    --purple: #6b2fa0;
+    --teal: #0d7a8a;
+    --bg: #ffffff;
+    --paper: #fafaf8;
+    --rule: #ddd;
+    --code-bg: #f4f1ee;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #e8e8e4; font-family: 'Source Serif 4', Georgia, serif; color: var(--ink); }
+
+  /* ─── Slide Shell ─────────────────────────────────────── */
+  .deck { width: 100%; }
+  .slide {
+    display: none; width: 100vw; height: 100vh;
+    background: var(--bg); overflow: hidden; position: relative;
+    flex-direction: column; justify-content: center; align-items: center;
+  }
+  .slide.active { display: flex; }
+
+  /* ─── Navigation ──────────────────────────────────────── */
+  .nav {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; align-items: center;
+    background: rgba(255,255,255,0.95); border: 1px solid var(--rule);
+    border-radius: 40px; padding: 8px 20px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    z-index: 1000; backdrop-filter: blur(8px);
+  }
+  .nav button {
+    background: none; border: none; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--ink); padding: 4px 10px;
+    border-radius: 20px; transition: background .2s, color .2s;
+  }
+  .nav button:hover { background: var(--ink); color: #fff; }
+  #slide-counter { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-mid); min-width: 72px; text-align: center; }
+
+  .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); transition: width .3s; z-index: 1001; }
+
+  .slide-tag { position: absolute; top: 22px; right: 28px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #aaa; letter-spacing: .08em; }
+
+  /* ─── Label Strip ─────────────────────────────────────── */
+  .label-strip { position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+  .ls-red    { background: var(--accent); }
+  .ls-blue   { background: var(--accent2); }
+  .ls-green  { background: var(--accent3); }
+  .ls-gold   { background: var(--gold); }
+  .ls-purple { background: var(--purple); }
+  .ls-teal   { background: var(--teal); }
+
+  /* ─── Section Cover ───────────────────────────────────── */
+  .section-cover {
+    text-align: center; padding: 60px; background: var(--bg);
+    justify-content: center; align-items: center;
+  }
+  .section-cover .section-number {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: .18em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 24px; animation: fadeIn .6s ease both;
+  }
+  .section-cover h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4.5vw, 3.8rem);
+    font-weight: 900; color: var(--ink); line-height: 1.2;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .section-cover .section-rule {
+    width: 80px; height: 3px; background: var(--accent2);
+    margin: 28px auto; animation: expandW .8s .3s ease both;
+  }
+  .section-cover .section-desc {
+    font-size: 1.05rem; color: var(--ink-mid); max-width: 560px; line-height: 1.7;
+    animation: fadeUp .7s .3s ease both;
+  }
+  .section-cover .big-num {
+    position: absolute; font-family: 'Playfair Display', serif;
+    font-size: 20vw; font-weight: 900; color: rgba(0,0,0,.025);
+    line-height: 1; right: -2vw; bottom: -2vw; pointer-events: none;
+  }
+  .section-cover .icon-cluster {
+    display: flex; gap: 20px; justify-content: center; margin-top: 32px;
+    animation: fadeUp .7s .5s ease both;
+  }
+  .section-cover .icon-cluster span {
+    font-size: 2.2rem; animation: pulse 2s infinite ease-in-out;
+  }
+  .section-cover .icon-cluster span:nth-child(2) { animation-delay: .3s; }
+  .section-cover .icon-cluster span:nth-child(3) { animation-delay: .6s; }
+
+  /* ─── Content Slide ───────────────────────────────────── */
+  .content-slide {
+    padding: 40px 64px 52px;
+    justify-content: flex-start; align-items: flex-start;
+    text-align: left; flex-direction: column;
+  }
+  .content-slide .slide-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 700;
+    color: var(--ink); margin-bottom: 8px;
+    animation: fadeDown .5s ease both; flex-shrink: 0;
+  }
+  .content-slide .slide-heading .accent-dot {
+    display: inline-block; width: 8px; height: 8px;
+    background: var(--accent); border-radius: 50%; margin-right: 10px; vertical-align: middle;
+  }
+  .slide-rule {
+    width: 100%; height: 1.5px; background: var(--rule);
+    margin-bottom: 20px; animation: expandW .6s .1s ease both; flex-shrink: 0;
+  }
+
+  /* ─── Grid Layouts ────────────────────────────────────── */
+  .two-col   { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; width: 100%; flex: 1 1 auto; align-content: stretch; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; width: 100%; flex: 1 1 auto; align-content: stretch; }
+  .four-col  { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; width: 100%; flex: 1 1 auto; align-content: stretch; }
+  .five-col  { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; width: 100%; flex: 1 1 auto; align-content: stretch; }
+
+  .content-slide > .two-col,
+  .content-slide > .three-col,
+  .content-slide > .four-col,
+  .content-slide > .five-col,
+  .content-slide > .app-grid,
+  .content-slide > .bullet-list,
+  .content-slide > .compare-bar,
+  .content-slide > .weight-visual,
+  .content-slide > .connective-grid,
+  .content-slide > .diagram-container,
+  .content-slide > .highlight-box,
+  .content-slide > .info-box,
+  .content-slide > .stagger,
+  .content-slide > .timeline-wrap,
+  .content-slide > table,
+  .content-slide > .styled-table { flex: 1 1 auto; }
+
+  .two-col > div, .three-col > div, .four-col > div {
+    display: flex; flex-direction: column; gap: 10px; min-height: 0;
+  }
+  .two-col > div > .card:last-child,
+  .two-col > div > .info-box:last-child,
+  .two-col > div > .highlight-box:last-child,
+  .two-col > div > ul:last-child,
+  .two-col > div > .diagram-container:last-child,
+  .two-col > div > .timeline:last-child { flex: 1 1 auto; }
+  .three-col > div > .card { flex: 1 1 auto; }
+  .two-col > div > .mt-2 { margin-top: 0; }
+  .three-col > div > .mt-2 { margin-top: 0; }
+
+  .two-col > .diagram-container {
+    flex: 1 1 auto; min-height: 0; justify-content: center; align-items: center;
+  }
+  .two-col > .diagram-container svg { width: 100%; height: 100%; max-height: 100%; }
+
+  .content-slide > .stagger {
+    display: flex; flex-direction: column; gap: 12px;
+    flex: 1 1 auto; width: 100%;
+  }
+  .content-slide > .stagger > * { flex-shrink: 0; }
+  .content-slide > .stagger > *:last-child { flex: 1 1 auto; }
+
+  .content-slide > .highlight-box:not(:last-child),
+  .content-slide > .info-box:not(:last-child) { flex: 0 0 auto; }
+
+  /* ─── Cards ───────────────────────────────────────────── */
+  .card {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 18px 20px;
+    animation: fadeUp .5s ease both; transition: box-shadow .2s, transform .2s;
+  }
+  .card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.09); transform: translateY(-2px); }
+  .card .card-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: .1em;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  .card p, .card li { font-size: .88rem; line-height: 1.65; color: var(--ink-soft); }
+  .card ul { padding-left: 16px; }
+
+  /* ─── Icon Card (for numbered/icon-led layouts) ───────── */
+  .icon-card {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 10px; padding: 20px;
+    animation: fadeUp .5s ease both; transition: all .25s;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  }
+  .icon-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.1); }
+  .icon-card .ic-icon { font-size: 2rem; }
+  .icon-card .ic-title {
+    font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+    text-transform: uppercase; letter-spacing: .1em; font-weight: 600;
+  }
+  .icon-card p { font-size: .85rem; line-height: 1.6; color: var(--ink-soft); }
+
+  /* ─── Numbered Step Card ──────────────────────────────── */
+  .step-card {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 10px; padding: 18px 20px;
+    animation: fadeUp .5s ease both; transition: all .25s;
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+  .step-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+  .step-num {
+    font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900;
+    line-height: 1; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .step-body .step-title {
+    font-family: 'JetBrains Mono', monospace; font-size: .8rem;
+    text-transform: uppercase; letter-spacing: .1em; font-weight: 600;
+    color: var(--ink); margin-bottom: 4px;
+  }
+  .step-body p { font-size: .85rem; line-height: 1.6; color: var(--ink-soft); }
+
+  /* ─── Bullet list ─────────────────────────────────────── */
+  .bullet-list { list-style: none; width: 100%; flex: 1 1 auto; }
+  .bullet-list li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: clamp(.85rem, 1.1vw, 1rem); line-height: 1.65;
+    color: var(--ink-soft); padding: 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,.05);
+    animation: fadeUp .4s ease both;
+  }
+  .bullet-list li:last-child { border-bottom: none; }
+  .bullet-list li .bull { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 8px; }
+
+  /* ─── Formula / Code Block ────────────────────────────── */
+  .formula {
+    background: var(--code-bg); border-left: 3px solid var(--accent2);
+    border-radius: 6px; padding: 12px 18px; margin: 8px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(.78rem, 1vw, .92rem); color: var(--accent2);
+    animation: fadeIn .5s ease both;
+  }
+
+  /* ─── Highlight / Info Boxes ──────────────────────────── */
+  .highlight-box {
+    background: linear-gradient(135deg, #fff8f8, #fff);
+    border: 1.5px solid var(--accent); border-radius: 8px;
+    padding: 16px 20px; animation: fadeUp .5s ease both;
+  }
+  .highlight-box .hb-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: 6px;
+  }
+  .highlight-box p { font-size: .9rem; color: var(--ink-soft); line-height: 1.6; }
+
+  .info-box {
+    background: linear-gradient(135deg, #f4f7ff, #fff);
+    border: 1.5px solid var(--accent2); border-radius: 8px;
+    padding: 16px 20px; animation: fadeUp .5s ease both;
+  }
+  .info-box .ib-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: .12em; color: var(--accent2); margin-bottom: 6px;
+  }
+  .info-box p { font-size: .88rem; line-height: 1.6; color: var(--ink-soft); }
+
+  .success-box {
+    background: linear-gradient(135deg, #f0fff4, #fff);
+    border: 1.5px solid var(--accent3); border-radius: 8px;
+    padding: 16px 20px; animation: fadeUp .5s ease both;
+  }
+  .success-box .sb-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin-bottom: 6px;
+  }
+  .success-box p { font-size: .88rem; line-height: 1.6; color: var(--ink-soft); }
+
+  /* ─── Tag Chips ───────────────────────────────────────── */
+  .tag-chip {
+    display: inline-block; padding: 4px 12px;
+    border-radius: 20px; font-size: .78rem;
+    font-family: 'JetBrains Mono', monospace;
+    margin: 3px; border: 1.5px solid var(--ink);
+    color: var(--ink); font-weight: 600;
+    animation: fadeIn .4s ease both; transition: background .2s, color .2s;
+  }
+  .tag-chip:hover { background: var(--ink); color: #fff; }
+
+  /* ─── Tables ──────────────────────────────────────────── */
+  .styled-table { width: 100%; border-collapse: collapse; font-size: .88rem; animation: fadeUp .5s ease both; }
+  .content-slide > .styled-table { flex: 1 1 auto; }
+  .styled-table th {
+    background: var(--ink); color: #fff;
+    font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+    text-transform: uppercase; letter-spacing: .08em;
+    padding: 12px 14px; text-align: left;
+  }
+  .styled-table td { padding: 10px 14px; border-bottom: 1px solid var(--rule); color: var(--ink-soft); line-height: 1.55; vertical-align: top; }
+  .styled-table tr:nth-child(even) td { background: var(--paper); }
+  .styled-table tr:hover td { background: #f0ece8; }
+
+  /* ─── Compare Bar ─────────────────────────────────────── */
+  .compare-bar {
+    display: flex; width: 100%; gap: 0;
+    border-radius: 8px; overflow: hidden; border: 1px solid var(--rule);
+    animation: fadeIn .6s ease both;
+  }
+  .content-slide > .compare-bar { flex: 1 1 auto; min-height: 0; }
+  .cb-side { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; }
+  .cb-side:first-child { border-right: 1px solid var(--rule); }
+  .cb-side .cb-head {
+    font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+    text-transform: uppercase; letter-spacing: .1em; font-weight: 600; margin-bottom: 14px;
+  }
+  .cb-side ul { list-style: none; flex: 1 1 auto; }
+  .cb-side ul li { font-size: .87rem; color: var(--ink-soft); padding: 5px 0; display: flex; gap: 8px; align-items: flex-start; line-height: 1.55; }
+  .cb-side ul li::before { content: '→'; color: var(--accent2); flex-shrink: 0; }
+
+  /* ─── App Grid ────────────────────────────────────────── */
+  .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; }
+  .content-slide > .app-grid { flex: 1 1 auto; align-content: stretch; }
+  .app-card {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 10px; padding: 16px; text-align: center;
+    animation: fadeUp .4s ease both; transition: all .2s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  }
+  .app-card:hover { background: var(--ink); color: #fff; transform: translateY(-3px); }
+  .app-card:hover .app-label { color: #fff; }
+  .app-icon { font-size: 1.9rem; }
+  .app-label { font-family: 'JetBrains Mono', monospace; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-mid); line-height: 1.4; }
+
+  /* ─── Timeline ────────────────────────────────────────── */
+  .timeline { list-style: none; position: relative; padding-left: 26px; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--accent), var(--accent2)); }
+  .timeline li { position: relative; padding: 5px 0 14px 20px; font-size: .9rem; color: var(--ink-soft); line-height: 1.6; animation: fadeUp .4s ease both; }
+  .timeline li::before { content: ''; position: absolute; left: -5px; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 2px var(--accent); }
+  .timeline li strong { color: var(--ink); font-weight: 600; }
+
+  /* ─── Diagram Container ───────────────────────────────── */
+  .diagram-container { width: 100%; display: flex; justify-content: center; align-items: center; animation: fadeIn .7s ease both; }
+
+  /* ─── Stagger animations ──────────────────────────────── */
+  .stagger > *:nth-child(1) { animation-delay: .05s; }
+  .stagger > *:nth-child(2) { animation-delay: .15s; }
+  .stagger > *:nth-child(3) { animation-delay: .25s; }
+  .stagger > *:nth-child(4) { animation-delay: .35s; }
+  .stagger > *:nth-child(5) { animation-delay: .45s; }
+  .stagger > *:nth-child(6) { animation-delay: .55s; }
+  .stagger > *:nth-child(7) { animation-delay: .65s; }
+  .stagger > *:nth-child(8) { animation-delay: .75s; }
+
+  /* ─── Connective Grid ─────────────────────────────────── */
+  .connective-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 100%; }
+  .conn-item { text-align: center; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 8px; animation: fadeUp .4s ease both; transition: transform .2s, box-shadow .2s; }
+  .conn-item:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+  .conn-item .sym { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--accent2); display: block; margin-bottom: 4px; }
+  .conn-item .name { font-family: 'JetBrains Mono', monospace; font-size: .7rem; text-transform: uppercase; color: var(--ink-mid); letter-spacing: .08em; }
+
+  /* ─── Progress Flow ───────────────────────────────────── */
+  .flow-steps {
+    display: flex; width: 100%; gap: 0; align-items: stretch;
+    flex: 1 1 auto; border-radius: 10px; overflow: hidden; border: 1px solid var(--rule);
+  }
+  .flow-step {
+    flex: 1; padding: 20px 16px; display: flex; flex-direction: column;
+    gap: 8px; align-items: center; text-align: center;
+    border-right: 1px solid var(--rule);
+    animation: fadeUp .5s ease both;
+    position: relative;
+    transition: background .2s;
+  }
+  .flow-step:last-child { border-right: none; }
+  .flow-step:hover { background: #f8f8f6; }
+  .flow-step .fs-num {
+    font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900;
+    background: linear-gradient(135deg, var(--accent2), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .flow-step .fs-icon { font-size: 1.6rem; }
+  .flow-step .fs-title { font-family: 'JetBrains Mono', monospace; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; color: var(--ink); }
+  .flow-step p { font-size: .8rem; color: var(--ink-soft); line-height: 1.5; }
+
+  /* ─── Big Quote ───────────────────────────────────────── */
+  .big-quote {
+    border-left: 4px solid var(--accent); padding: 20px 28px;
+    background: var(--paper); border-radius: 0 8px 8px 0;
+    animation: fadeUp .6s ease both; flex: 1 1 auto;
+  }
+  .big-quote p { font-size: clamp(1rem, 1.5vw, 1.3rem); font-style: italic; line-height: 1.7; color: var(--ink-soft); }
+  .big-quote .bq-source { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: var(--ink-mid); margin-top: 12px; }
+
+  /* ─── Fact Strip ──────────────────────────────────────── */
+  .fact-strip {
+    display: flex; width: 100%; gap: 12px; flex: 0 0 auto;
+    animation: fadeUp .5s .3s ease both;
+  }
+  .fact-item {
+    flex: 1; background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 14px 16px; text-align: center;
+  }
+  .fact-item .fact-val { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; }
+  .fact-item .fact-label { font-family: 'JetBrains Mono', monospace; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-mid); margin-top: 4px; }
+
+  /* ─── Animations ──────────────────────────────────────── */
+  @keyframes fadeUp   { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes expandW  { from { width: 0; } to { width: 100%; } }
+  @keyframes slideInLeft  { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); }  to { opacity: 1; transform: translateX(0); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @keyframes growBar { from { width: 0; } to { width: var(--w); } }
+  @keyframes popIn { 0% { opacity:0; transform: scale(.7); } 80% { transform: scale(1.05); } 100% { opacity:1; transform: scale(1); } }
+
+  /* ─── Utilities ───────────────────────────────────────── */
+  .text-sm { font-size: .85rem; }
+  .text-xs { font-size: .78rem; }
+  .mt-1 { margin-top: 8px; }
+  .mt-2 { margin-top: 14px; }
+  .mb-1 { margin-bottom: 8px; }
+  strong { color: var(--ink); font-weight: 600; }
+  em { color: var(--accent2); font-style: italic; }
+
+  /* ─── Responsive ──────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .content-slide { padding: 28px 24px 72px; }
+    .two-col { grid-template-columns: 1fr; gap: 14px; flex: 0 0 auto; }
+    .three-col, .four-col, .five-col { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .app-grid { grid-template-columns: repeat(2,1fr); }
+    .flow-steps { flex-wrap: wrap; }
+  }
+
+  /* ─── Weight Bar ──────────────────────────────────────── */
+  .weight-visual { display: flex; flex-direction: column; gap: 10px; width: 100%; flex: 1 1 auto; }
+  .weight-row { display: flex; align-items: center; gap: 12px; animation: fadeUp .4s ease both; }
+  .weight-label { flex: 1; font-size: .85rem; color: var(--ink-soft); font-style: italic; }
+  .weight-bar-wrap { flex: 2; background: var(--rule); border-radius: 20px; height: 10px; overflow: hidden; }
+  .weight-bar { height: 100%; border-radius: 20px; background: var(--accent2); animation: growBar 1s ease both; }
+  .weight-val { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--ink-mid); width: 40px; text-align: right; }
+
+  /* ─── Slide Footer ──────────────────────────────────── */
+  .slide-footer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: #999;
+    letter-spacing: .06em;
+    border-top: 1px solid var(--rule);
+    background: rgba(255,255,255,0.85);
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="pbar"></div>
+<div class="deck" id="deck">
+
+<!-- ══ SLIDE 51 – KG LinkedIn Example ════════════════════ -->
+<div class="slide content-slide" id="s51">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Knowledge Graphs — Real-World Example</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--accent2); flex-shrink:0;">
+        <div class="ib-label">LinkedIn Recommendation Scenario</div>
+        <p>Knowledge graphs power social-platform recommendations by mapping entity relationships and inferring new connections.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Entity Relationships</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>You</strong> → <em>connected to</em> → Kathmandu University</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Your Friend</strong> → <em>studied at</em> → Kathmandu University</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Your Professor</strong> → <em>teaches at</em> → Kathmandu University</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span>⇒ LinkedIn suggests both in your feed!</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container" style="align-items:center;">
+      <svg viewBox="0 0 340 340" style="width:100%;max-height:340px;animation:fadeIn .8s .2s ease both;">
+        <defs>
+          <marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0,8 3,0 6" fill="#1a3a6b"/>
+          </marker>
+        </defs>
+        <!-- Central node: KU -->
+        <ellipse cx="170" cy="155" rx="72" ry="38" fill="#1a3a6b"/>
+        <text x="170" y="150" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#fff" font-weight="600">Kathmandu</text>
+        <text x="170" y="167" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#aac">University</text>
+        <!-- You -->
+        <ellipse cx="55" cy="55" rx="44" ry="26" fill="#fff" stroke="#1a3a6b" stroke-width="2"/>
+        <text x="55" y="60" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a3a6b" font-weight="600">You</text>
+        <line x1="88" y1="73" x2="122" y2="127" stroke="#1a3a6b" stroke-width="1.8" marker-end="url(#ar)"/>
+        <text x="90" y="95" font-family="'JetBrains Mono',monospace" font-size="9" fill="#b8860b">connected to</text>
+        <!-- Friend -->
+        <ellipse cx="55" cy="265" rx="44" ry="26" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+        <text x="55" y="260" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#c0392b" font-weight="600">Your</text>
+        <text x="55" y="274" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#c0392b">Friend</text>
+        <line x1="88" y1="248" x2="122" y2="183" stroke="#c0392b" stroke-width="1.8" marker-end="url(#ar)"/>
+        <text x="60" y="218" font-family="'JetBrains Mono',monospace" font-size="9" fill="#c0392b">studied at</text>
+        <!-- Professor -->
+        <ellipse cx="285" cy="155" rx="50" ry="26" fill="#fff" stroke="#1a7a4a" stroke-width="2"/>
+        <text x="285" y="150" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a7a4a" font-weight="600">Your</text>
+        <text x="285" y="164" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a7a4a">Professor</text>
+        <line x1="242" y1="155" x2="215" y2="155" stroke="#1a7a4a" stroke-width="1.8" marker-end="url(#ar)"/>
+        <text x="220" y="148" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a7a4a">teaches at</text>
+        <!-- LinkedIn suggestion -->
+        <rect x="100" y="292" width="140" height="34" rx="8" fill="#b8860b"/>
+        <text x="170" y="314" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff">💡 LinkedIn Suggests!</text>
+        <line x1="120" y1="260" x2="145" y2="292" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <line x1="180" y1="260" x2="195" y2="292" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="4,3"/>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">51 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 52 – KG for Commonsense Reasoning ═══════════ -->
+<div class="slide content-slide" id="s52">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Knowledge Graphs for Commonsense Reasoning</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box">
+        <div class="ib-label">Connection</div>
+        <p>Knowledge graphs help represent commonsense knowledge in a machine-readable format — bridging human intuition and AI computation.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Examples of Commonsense Knowledge</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent2)"></span><span>"Water boils at 100°C" — physical property</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span>"Fruits are healthy to eat" — dietary knowledge</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span>"A person may be tired if they have been awake too long"</span></li>
+        </ul>
+      </div>
+      <div class="highlight-box">
+        <div class="hb-label">Application</div>
+        <p>Virtual assistants like <strong>Siri</strong> and <strong>Google Assistant</strong> use KGs to answer questions like "What temperature does water boil at?" by retrieving structured knowledge.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:12px; font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent);">Real-World Knowledge Graph Systems</div>
+      <div class="three-col stagger" style="flex:0 0 auto; grid-template-columns:1fr 1fr;">
+        <div class="icon-card" style="border-color:var(--accent2);">
+          <div class="ic-icon">🌐</div>
+          <div class="ic-title" style="color:var(--accent2);">Wikidata</div>
+          <p>Structured knowledge for commonsense reasoning, publicly accessible.</p>
+        </div>
+        <div class="icon-card" style="border-color:var(--accent3);">
+          <div class="ic-icon">🧠</div>
+          <div class="ic-title" style="color:var(--accent3);">ConceptNet</div>
+          <p>Large-scale KG specifically designed for commonsense knowledge representation.</p>
+        </div>
+      </div>
+      <div class="success-box" style="flex:1 1 auto;">
+        <div class="sb-label">Benefits</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Improves reasoning capabilities of AI systems</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Helps answer complex natural-language questions</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Enables better, contextually-aware decisions</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">52 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 53 – Challenges in Commonsense Reasoning ════ -->
+<div class="slide content-slide" id="s53">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Challenges in Commonsense Reasoning</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="icon-card" style="border-color:var(--accent); border-top:4px solid var(--accent);">
+      <div class="ic-icon">🔀</div>
+      <div class="ic-title" style="color:var(--accent);">Complexity</div>
+      <p>Representing <strong>everyday knowledge</strong> and context is enormously complex. Commonsense involves millions of implicit assumptions humans take for granted.</p>
+      <div class="formula" style="border-color:var(--accent); color:var(--accent); font-size:.75rem;">e.g. "Scissors cut paper" — how does AI know this without being told?</div>
+    </div>
+    <div class="icon-card" style="border-color:var(--gold); border-top:4px solid var(--gold);">
+      <div class="ic-icon">🔄</div>
+      <div class="ic-title" style="color:var(--gold);">Dynamic Nature</div>
+      <p>Real-world knowledge <strong>constantly changes</strong>. Knowledge graphs must be continuously updated to remain accurate and relevant.</p>
+      <div class="formula" style="border-color:var(--gold); color:var(--gold); font-size:.75rem;">e.g. New diseases, cultural shifts, scientific discoveries</div>
+    </div>
+    <div class="icon-card" style="border-color:var(--accent2); border-top:4px solid var(--accent2);">
+      <div class="ic-icon">❓</div>
+      <div class="ic-title" style="color:var(--accent2);">Ambiguity</div>
+      <p>Many concepts are <strong>open to interpretation</strong>. Natural language is inherently ambiguous, making it difficult for AI to resolve meaning correctly.</p>
+      <div class="formula" style="border-color:var(--accent2); font-size:.75rem;">e.g. "The bank by the river" — financial or riverbank?</div>
+    </div>
+  </div>
+  <div class="compare-bar" style="flex:0 0 auto; margin-top:16px; animation:fadeUp .6s .4s ease both;">
+    <div class="cb-side" style="background:linear-gradient(135deg,#fff8f8,#fff);">
+      <div class="cb-head" style="color:var(--accent);">Current Limitations</div>
+      <ul><li>AI lacks true contextual understanding</li><li>Struggles with cultural nuance</li><li>Cannot infer unstated assumptions reliably</li></ul>
+    </div>
+    <div class="cb-side" style="background:linear-gradient(135deg,#f0fff4,#fff);">
+      <div class="cb-head" style="color:var(--accent3);">Future Directions</div>
+      <ul><li>Larger, richer knowledge graphs</li><li>Hybrid neural-symbolic approaches</li><li>Continuous learning from real-world data</li></ul>
+    </div>
+  </div>
+  <div class="slide-tag">53 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 54 – Conclusion: Commonsense Reasoning ══════ -->
+<div class="slide content-slide" id="s54">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Conclusion — Commonsense Reasoning & Knowledge Graphs</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="flex:0 0 auto;">
+        <div class="hb-label">Summary</div>
+        <p>Commonsense reasoning helps AI systems understand and interact with the world more like humans. Knowledge graphs provide the structure for representing this knowledge in a machine-accessible way.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Key Takeaways</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent2)"></span><span>KGs enable <strong>structured, queryable</strong> representations of commonsense knowledge</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Wikidata</strong> and <strong>ConceptNet</strong> are leading practical implementations</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span>Challenges remain in <strong>complexity, dynamics</strong>, and <strong>ambiguity</strong></span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>AI models combining KGs with deep learning show the most promise</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent);">Future Direction</div>
+      <div class="info-box" style="flex:0 0 auto;">
+        <div class="ib-label">Ongoing Development</div>
+        <p>Continued development of knowledge graphs and AI models to improve reasoning capabilities — making AI more <strong>intuitive and adaptable</strong> to real-world complexity.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto; background:linear-gradient(135deg,#f0f7ff,#fff); border-color:var(--accent2);">
+        <div class="card-title" style="color:var(--accent2);">Impact Areas</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <span class="tag-chip">Virtual Assistants</span>
+          <span class="tag-chip">Search Engines</span>
+          <span class="tag-chip">Healthcare AI</span>
+          <span class="tag-chip">Autonomous Systems</span>
+          <span class="tag-chip">Education</span>
+          <span class="tag-chip">Legal Reasoning</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">54 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 55 – Section: Knowledge Representation ══════ -->
+<div class="slide section-cover" id="s55">
+  <div class="label-strip ls-gold"></div>
+  <div class="section-number">Unit 3 · Part V</div>
+  <h2>Knowledge<br>Representation<br>Approaches</h2>
+  <div class="section-rule" style="background:var(--gold);"></div>
+  <div class="section-desc">How AI systems encode, store, and manipulate knowledge to enable intelligent reasoning.</div>
+  <div class="icon-cluster">
+    <span>🧩</span><span>🗂️</span><span>🔢</span>
+  </div>
+  <div class="big-num">5</div>
+  <div class="slide-tag">55 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 56 – What is Knowledge? ══════════════════════ -->
+<div class="slide content-slide" id="s56">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>What is Knowledge?</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--gold); background:linear-gradient(135deg,#fffbf0,#fff); flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--gold);">Definition</div>
+        <p><strong>Facts, information, and skills</strong> acquired through experience or education. Theoretical or practical understanding of a subject.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title" style="color:var(--gold);">Formula</div>
+        <div class="formula" style="border-color:var(--gold); color:var(--gold); font-size:1.1rem; text-align:center;">Knowledge = Information + Rules</div>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Real-World Examples</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--gold)"></span><span>🩺 Doctors use <strong>medical knowledge</strong> to diagnose patients</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span>💼 Managers use <strong>financial data + rules</strong> to make decisions</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span>🤖 AI uses <strong>structured knowledge bases</strong> to reason and respond</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 320" style="width:100%;max-height:320px;animation:fadeIn .8s .2s ease both;">
+        <!-- Information bubble -->
+        <ellipse cx="150" cy="65" rx="90" ry="40" fill="#fff" stroke="#b8860b" stroke-width="2"/>
+        <text x="150" y="60" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#b8860b" letter-spacing=".1em">INFORMATION</text>
+        <text x="150" y="78" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#666" font-style="italic">Facts, Data, Observations</text>
+        <!-- Rules bubble -->
+        <ellipse cx="150" cy="180" rx="90" ry="40" fill="#fff" stroke="#1a3a6b" stroke-width="2"/>
+        <text x="150" y="175" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a3a6b" letter-spacing=".1em">RULES</text>
+        <text x="150" y="193" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#666" font-style="italic">Logic, Constraints, Context</text>
+        <!-- Arrow down to + -->
+        <line x1="150" y1="105" x2="150" y2="140" stroke="#888" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="160" y="128" font-family="'Playfair Display',serif" font-size="20" fill="#888">+</text>
+        <!-- Knowledge result -->
+        <rect x="60" y="252" width="180" height="50" rx="10" fill="#b8860b"/>
+        <text x="150" y="272" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff" letter-spacing=".12em">KNOWLEDGE</text>
+        <text x="150" y="290" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#ffe" font-style="italic">Actionable Understanding</text>
+        <line x1="150" y1="220" x2="150" y2="252" stroke="#888" stroke-width="2" marker-end="url(#ar)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">56 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 57 – Five Types of Knowledge ════════════════ -->
+<div class="slide content-slide" id="s57">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Five Types of Knowledge</h2>
+  <div class="slide-rule"></div>
+  <div class="five-col stagger" style="grid-template-columns:repeat(5,1fr);">
+    <div class="icon-card" style="border-top:4px solid var(--accent);">
+      <div class="ic-icon">⚙️</div>
+      <div class="ic-title" style="color:var(--accent);">① Procedural</div>
+      <p><em>"How to do things"</em></p>
+      <p class="text-xs" style="color:var(--ink-mid); margin-top:6px;">e.g. How to drive a car. Task-oriented, executable instructions.</p>
+    </div>
+    <div class="icon-card" style="border-top:4px solid var(--accent2);">
+      <div class="ic-icon">📖</div>
+      <div class="ic-title" style="color:var(--accent2);">② Declarative</div>
+      <p><em>"Facts &amp; information"</em></p>
+      <p class="text-xs" style="color:var(--ink-mid); margin-top:6px;">e.g. "It is sunny today." Statements that can be true or false.</p>
+    </div>
+    <div class="icon-card" style="border-top:4px solid var(--gold);">
+      <div class="ic-icon">🪞</div>
+      <div class="ic-title" style="color:var(--gold);">③ Meta</div>
+      <p><em>"Knowledge about knowledge"</em></p>
+      <p class="text-xs" style="color:var(--ink-mid); margin-top:6px;">e.g. Blood pressure matters more than eye color for diagnosis.</p>
+    </div>
+    <div class="icon-card" style="border-top:4px solid var(--accent3);">
+      <div class="ic-icon">🧑‍🔬</div>
+      <div class="ic-title" style="color:var(--accent3);">④ Heuristic</div>
+      <p><em>"Expert-based knowledge"</em></p>
+      <p class="text-xs" style="color:var(--ink-mid); margin-top:6px;">Empirical, domain-specific. Also called shallow knowledge.</p>
+    </div>
+    <div class="icon-card" style="border-top:4px solid var(--purple);">
+      <div class="ic-icon">🏗️</div>
+      <div class="ic-title" style="color:var(--purple);">⑤ Structural</div>
+      <p><em>"Relationships between concepts"</em></p>
+      <p class="text-xs" style="color:var(--ink-mid); margin-top:6px;">e.g. How parts of a car fit together as a system.</p>
+    </div>
+  </div>
+  <div class="fact-strip" style="margin-top:16px;">
+    <div class="fact-item"><div class="fact-val" style="color:var(--accent); font-size:1.6rem;">5</div><div class="fact-label">Knowledge Types</div></div>
+    <div class="fact-item"><div class="fact-val" style="color:var(--accent2); font-size:1.6rem;">+</div><div class="fact-label">Collectively enable AI reasoning</div></div>
+    <div class="fact-item"><div class="fact-val" style="color:var(--accent3);">∞</div><div class="fact-label">Real-world applications</div></div>
+  </div>
+  <div class="slide-tag">57 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 58 – Knowledge Representation Definition ════ -->
+<div class="slide content-slide" id="s58">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Knowledge Representation in AI</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--gold); background:linear-gradient(135deg,#fffbf0,#fff);">
+        <div class="hb-label" style="color:var(--gold);">Definition</div>
+        <p>A field in AI concerned with how knowledge can be <strong>represented symbolically</strong> and manipulated in an automated way by reasoning programs.</p>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--gold);">Purpose</div>
+        <p>To enable a computer to <strong>utilize knowledge</strong> to solve complex tasks such as diagnosing a medical condition or navigating an environment.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Three Approaches to Representation</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent)"></span><span><strong>Pictures &amp; Symbols</strong> — Visual but hard for computers to interpret directly</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Graphs &amp; Networks</strong> — Capture relationships between objects efficiently</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Numbers</strong> — Translate directly to computer representation</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 330" style="width:100%;max-height:330px;animation:fadeIn .9s .2s ease both;">
+        <rect x="0" y="0" width="300" height="330" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="150" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">KNOWLEDGE REPRESENTATION</text>
+        <!-- AI Brain -->
+        <circle cx="150" cy="100" r="52" fill="#1a3a6b" opacity=".9"/>
+        <text x="150" y="95" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#fff" font-weight="600">AI</text>
+        <text x="150" y="113" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#aac" letter-spacing=".1em">REASONING</text>
+        <!-- Input -->
+        <rect x="20" y="190" width="80" height="36" rx="6" fill="#fff" stroke="#c0392b" stroke-width="1.5"/>
+        <text x="60" y="213" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#c0392b">Symbols 🔣</text>
+        <rect x="110" y="190" width="80" height="36" rx="6" fill="#fff" stroke="#b8860b" stroke-width="1.5"/>
+        <text x="150" y="213" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#b8860b">Graphs 🕸️</text>
+        <rect x="200" y="190" width="80" height="36" rx="6" fill="#fff" stroke="#1a7a4a" stroke-width="1.5"/>
+        <text x="240" y="213" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a7a4a">Numbers 🔢</text>
+        <!-- Lines to brain -->
+        <line x1="60" y1="190" x2="120" y2="152" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ar)"/>
+        <line x1="150" y1="190" x2="150" y2="152" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ar)"/>
+        <line x1="240" y1="190" x2="180" y2="152" stroke="#1a7a4a" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ar)"/>
+        <!-- Output -->
+        <rect x="80" y="265" width="140" height="46" rx="8" fill="#0d0d0d"/>
+        <text x="150" y="285" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">Intelligent Decision</text>
+        <text x="150" y="301" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#aaa" font-style="italic">Diagnosis · Planning · Reasoning</text>
+        <line x1="150" y1="152" x2="150" y2="265" stroke="#1a3a6b" stroke-width="2" marker-end="url(#ar)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">58 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 59 – Four Types of KR in AI ════════════════ -->
+<div class="slide content-slide" id="s59">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>4 Types of Knowledge Representation in AI</h2>
+  <div class="slide-rule"></div>
+  <div class="four-col stagger">
+    <div class="icon-card" style="border-top:5px solid var(--accent);">
+      <div class="ic-icon">📐</div>
+      <div class="ic-title" style="color:var(--accent);">① Logical</div>
+      <p>Uses formal logic (PL, FOL) to represent facts and rules. Enables rigorous, verifiable reasoning.</p>
+      <div class="formula" style="border-color:var(--accent); color:var(--accent); font-size:.75rem; margin-top:auto;">IF rains → ground wet</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">⚡</div>
+      <div class="ic-title" style="color:var(--accent2);">② Production Rules</div>
+      <p>IF-THEN rules for AI decision-making. Agents check conditions and apply actions.</p>
+      <div class="formula" style="border-color:var(--accent2); font-size:.75rem; margin-top:auto;">IF temp>37 THEN fever</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent3);">
+      <div class="ic-icon">🕸️</div>
+      <div class="ic-title" style="color:var(--accent3);">③ Semantic Networks</div>
+      <p>Graphical networks representing objects and their relationships through labeled edges.</p>
+      <div class="formula" style="border-color:var(--accent3); color:var(--accent3); font-size:.75rem; margin-top:auto;">Dog →is-a→ Animal</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--gold);">
+      <div class="ic-icon">🗂️</div>
+      <div class="ic-title" style="color:var(--gold);">④ Frame Representation</div>
+      <p>Record-like structures with <strong>slots</strong> (attributes) and <strong>facets</strong> (values) — inspired by human memory schemas.</p>
+      <div class="formula" style="border-color:var(--gold); color:var(--gold); font-size:.75rem; margin-top:auto;">Frame: Car {color, make, speed}</div>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:14px; flex:0 0 auto; animation:fadeUp .5s .5s ease both;">
+    <div class="ib-label">Why Multiple Approaches?</div>
+    <p class="text-sm">Different problems require different representations. Complex AI systems often combine all four types to leverage their respective strengths.</p>
+  </div>
+  <div class="slide-tag">59 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 60 – Logic Representation Deep Dive ═════════ -->
+<div class="slide content-slide" id="s60">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Type 1 — Logical Representation</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="flex:0 0 auto;">
+        <div class="ib-label">Core Idea</div>
+        <p>Uses formal logic to give information to an agent and receive inferences without errors. The foundation of all rigorous AI reasoning.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Two Forms of Logical Representation</div>
+        <div class="compare-bar" style="flex:0 0 auto; margin:10px 0 0 0;">
+          <div class="cb-side" style="background:linear-gradient(135deg,#fff8f8,#fff);">
+            <div class="cb-head" style="color:var(--accent); font-size:.72rem;">PL — Propositional Logic</div>
+            <ul><li>Declarative sentences (T/F)</li><li>Symbols: P, Q, S…</li><li>Connectives: ∧ ∨ ¬ → ↔</li></ul>
+          </div>
+          <div class="cb-side" style="background:linear-gradient(135deg,#f0f7ff,#fff);">
+            <div class="cb-head" style="color:var(--accent2); font-size:.72rem;">FOL — First-Order Logic</div>
+            <ul><li>Variables &amp; predicates</li><li>Quantifiers: ∀ ∃</li><li>More expressive than PL</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Example</div>
+        <div class="formula">"If it rains, the ground will be wet."</div>
+        <div class="formula">Rain → WetGround</div>
+        <div class="formula">∀x (Human(x) → Mortal(x))</div>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 280 300" style="width:100%;max-height:300px;animation:fadeIn .9s .2s ease both;">
+        <rect x="0" y="0" width="280" height="300" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="140" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">INFERENCE CHAIN</text>
+        <!-- Step blocks -->
+        <rect x="60" y="40" width="160" height="36" rx="6" fill="#fff" stroke="#c0392b"/>
+        <text x="140" y="63" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#c0392b">FACT: It is raining</text>
+        <line x1="140" y1="76" x2="140" y2="96" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+        <rect x="50" y="96" width="180" height="36" rx="6" fill="#fff" stroke="#b8860b"/>
+        <text x="140" y="119" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#b8860b">RULE: Rain → WetGround</text>
+        <line x1="140" y1="132" x2="140" y2="152" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+        <rect x="60" y="152" width="160" height="36" rx="6" fill="#fff" stroke="#1a3a6b"/>
+        <text x="140" y="175" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b">INFER: Ground is wet</text>
+        <line x1="140" y1="188" x2="140" y2="208" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+        <rect x="40" y="208" width="200" height="46" rx="8" fill="#1a3a6b"/>
+        <text x="140" y="228" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">CONCLUSION</text>
+        <text x="140" y="245" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#aac" font-style="italic">Logical Deduction Complete</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">60 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 61 – Production Rules ══════════════════════ -->
+<div class="slide content-slide" id="s61">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Type 2 — Production Rules</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="flex:0 0 auto;">
+        <div class="hb-label">Definition</div>
+        <p>Consists of <strong>&lt;condition, action&gt;</strong> pairs. Agents check if a condition holds, then produce a new situation (state). Belongs to and is equivalent to propositional logic.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title" style="color:var(--gold);">Structure</div>
+        <div class="formula" style="border-color:var(--gold); color:var(--gold); font-size:1rem; text-align:center;">IF &lt;condition&gt; THEN &lt;action&gt;</div>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Examples</div>
+        <div class="formula">IF temperature &gt; 37°C THEN fever detected</div>
+        <div class="formula">IF switch is ON THEN light is ON</div>
+        <div class="formula">IF patient has cough AND fever THEN flu</div>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:12px; font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent);">How Production Systems Work</div>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="fs-icon">📋</div>
+          <div class="fs-title">Knowledge Base</div>
+          <p>Stores all IF-THEN rules</p>
+        </div>
+        <div class="flow-step">
+          <div class="fs-icon">🔍</div>
+          <div class="fs-title">Match</div>
+          <p>Checks conditions against current facts</p>
+        </div>
+        <div class="flow-step">
+          <div class="fs-icon">⚖️</div>
+          <div class="fs-title">Resolve</div>
+          <p>Selects rule when multiple match</p>
+        </div>
+        <div class="flow-step">
+          <div class="fs-icon">✅</div>
+          <div class="fs-title">Execute</div>
+          <p>Fires the rule and updates state</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">61 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 62 – Semantic Networks ══════════════════════ -->
+<div class="slide content-slide" id="s62">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Type 3 — Semantic Networks</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="flex:0 0 auto;">
+        <div class="ib-label">Definition</div>
+        <p>Represent knowledge and their <strong>relationships</strong> in the form of a graphical network. Nodes represent objects/concepts; edges represent relations.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Example Facts About Tom</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Tom <em>is a</em> Cat</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Tom <em>is grey in</em> Color</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Tom <em>is a</em> Mammal</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Tom <em>is owned by</em> Sam</span></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Key Advantages</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Intuitive and visually understandable</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Captures <strong>inheritance</strong> — Cat inherits from Mammal</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Efficient for <strong>hierarchical knowledge</strong></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 310 310" style="width:100%;max-height:310px;animation:fadeIn .9s .2s ease both;">
+        <defs>
+          <marker id="ar2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0,8 3,0 6" fill="#1a7a4a"/>
+          </marker>
+        </defs>
+        <!-- Tom -->
+        <ellipse cx="155" cy="145" rx="52" ry="28" fill="#1a7a4a"/>
+        <text x="155" y="150" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#fff" font-weight="600">Tom</text>
+        <!-- Cat -->
+        <ellipse cx="65" cy="65" rx="42" ry="24" fill="#fff" stroke="#1a7a4a" stroke-width="2"/>
+        <text x="65" y="70" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a7a4a" font-weight="600">Cat</text>
+        <line x1="108" y1="125" x2="102" y2="89" stroke="#1a7a4a" stroke-width="1.8" marker-end="url(#ar2)"/>
+        <text x="82" y="112" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a7a4a">is-a</text>
+        <!-- Mammal -->
+        <ellipse cx="245" cy="65" rx="50" ry="24" fill="#fff" stroke="#1a3a6b" stroke-width="2"/>
+        <text x="245" y="70" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a3a6b" font-weight="600">Mammal</text>
+        <line x1="202" y1="125" x2="218" y2="89" stroke="#1a3a6b" stroke-width="1.8" marker-end="url(#ar)"/>
+        <text x="215" y="112" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a3a6b">is-a</text>
+        <!-- Grey Color -->
+        <ellipse cx="65" cy="225" rx="46" ry="24" fill="#fff" stroke="#888" stroke-width="2"/>
+        <text x="65" y="222" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#555">Grey</text>
+        <text x="65" y="235" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">color</text>
+        <line x1="108" y1="165" x2="104" y2="202" stroke="#888" stroke-width="1.8" marker-end="url(#ar2)"/>
+        <text x="72" y="190" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">has-color</text>
+        <!-- Sam owner -->
+        <ellipse cx="245" cy="225" rx="46" ry="24" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+        <text x="245" y="230" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#c0392b" font-weight="600">Sam</text>
+        <line x1="202" y1="165" x2="210" y2="202" stroke="#c0392b" stroke-width="1.8" marker-end="url(#ar2)"/>
+        <text x="212" y="190" font-family="'JetBrains Mono',monospace" font-size="9" fill="#c0392b">owned-by</text>
+        <!-- Cat is-a Mammal -->
+        <line x1="107" y1="65" x2="195" y2="65" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="151" y="58" font-family="'JetBrains Mono',monospace" font-size="8" fill="#b8860b" text-anchor="middle">is-a</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">62 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 63 – Frame Representation ══════════════════ -->
+<div class="slide content-slide" id="s63">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Type 4 — Frame Representation</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--gold); background:linear-gradient(135deg,#fffbf0,#fff); flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--gold);">Definition</div>
+        <p>Frames are <strong>record-like structures</strong> consisting of a collection of <em>slots</em> (attributes) and corresponding <em>facets</em> (slot values). Inspired by human memory organization.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Structure</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Frame Name</strong> — identifies the object/concept</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Slots</strong> — attributes of the concept</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Facets</strong> — values assigned to each slot</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Inheritance</strong> — child frames inherit parent slots</span></li>
+        </ul>
+      </div>
+      <div class="info-box" style="flex:1 1 auto; border-color:var(--gold);">
+        <div class="ib-label" style="color:var(--gold);">Why Frames?</div>
+        <p class="text-sm">Frames group all information about an entity in one place, making it easy for AI systems to retrieve, update, and reason about structured knowledge.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent);">Example: Frame for "Car"</div>
+      <table class="styled-table" style="flex:1 1 auto;">
+        <thead><tr><th>Frame</th><th colspan="2">CAR</th></tr><tr><th>Slot</th><th>Facet Type</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td><strong>isa</strong></td><td>Instance-of</td><td>Vehicle</td></tr>
+          <tr><td><strong>color</strong></td><td>Default</td><td>White</td></tr>
+          <tr><td><strong>make</strong></td><td>Value</td><td>Toyota</td></tr>
+          <tr><td><strong>speed</strong></td><td>Range</td><td>0–200 km/h</td></tr>
+          <tr><td><strong>fuel</strong></td><td>Default</td><td>Petrol</td></tr>
+          <tr><td><strong>doors</strong></td><td>Value</td><td>4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-tag">63 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 64 – Section: Automated Theorem Proving ═════ -->
+<div class="slide section-cover" id="s64">
+  <div class="label-strip ls-purple"></div>
+  <div class="section-number">Unit 4 · Part I</div>
+  <h2>Automated<br>Theorem Proving</h2>
+  <div class="section-rule" style="background:var(--purple);"></div>
+  <div class="section-desc">Using computers to automatically prove or disprove mathematical theorems through formal logic and algorithmic search.</div>
+  <div class="icon-cluster">
+    <span>🔬</span><span>📐</span><span>⚙️</span>
+  </div>
+  <div class="big-num">6</div>
+  <div class="slide-tag">64 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 65 – What is ATP? ═══════════════════════════ -->
+<div class="slide content-slide" id="s65">
+  <div class="label-strip ls-purple"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--purple)"></span>What is Automated Theorem Proving?</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--purple); background:linear-gradient(135deg,#f8f0ff,#fff); flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--purple);">Definition</div>
+        <p>ATP refers to using computers to <strong>automatically prove or disprove mathematical theorems</strong>. Relies on formal logic — a system of symbols and rules for reasoning.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title" style="color:var(--purple);">Why is ATP Important?</div>
+        <p class="text-sm">ATP automates logical reasoning, improving the <strong>speed, accuracy, and scalability</strong> of proving complex mathematical statements that would take humans enormous effort.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">How ATP Systems Work</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--purple)"></span><span>Apply algorithms and logical rules systematically</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span>Search for proofs or counterexamples</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span>Verify correctness of software and hardware systems</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent);">Historical Milestones</div>
+      <div class="timeline" style="flex:1 1 auto;">
+        <li><strong>1950s:</strong> Early formalisation of mathematics into logic — Gödel's incompleteness theorem shapes the field.</li>
+        <li><strong>1960s:</strong> First significant ATP system — the <em>Resolution Theorem Prover</em> by John Robinson.</li>
+        <li><strong>1970s:</strong> Systems like <em>TPS</em> and <em>HOL</em> (Higher-Order Logic) become popular in research.</li>
+        <li><strong>Today:</strong> ATP widely used in verifying software, hardware, and advancing AI formal reasoning.</li>
+      </div>
+      <div class="info-box" style="flex:0 0 auto; border-color:var(--purple);">
+        <div class="ib-label" style="color:var(--purple);">Gödel's Incompleteness Theorem</div>
+        <p class="text-xs">Any effectively generated theory capable of expressing elementary arithmetic cannot be both <strong>consistent and complete</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">65 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 66 – Key Concepts: Formal Logic Types ═══════ -->
+<div class="slide content-slide" id="s66">
+  <div class="label-strip ls-purple"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--purple)"></span>Key Concepts in ATP — Formal Logic</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="icon-card" style="border-top:5px solid var(--accent);">
+      <div class="ic-icon">🧩</div>
+      <div class="ic-title" style="color:var(--accent);">Propositional Logic (PL)</div>
+      <p>A basic form of logic dealing with <strong>propositions</strong> that can either be true or false.</p>
+      <div class="formula" style="border-color:var(--accent); color:var(--accent); font-size:.75rem;">P ∧ Q → R</div>
+      <p class="text-xs" style="color:var(--ink-mid); margin-top:8px;">Handles simple T/F statements via connectives. Used in circuit design and basic rule systems.</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">🔭</div>
+      <div class="ic-title" style="color:var(--accent2);">First-Order Logic (FOL)</div>
+      <p>A richer system that includes <strong>quantifiers</strong> ("for all" and "there exists") and <strong>predicates</strong>.</p>
+      <div class="formula" style="font-size:.75rem;">∀x (Human(x) → Mortal(x))</div>
+      <p class="text-xs" style="color:var(--ink-mid); margin-top:8px;">Much more expressive. The dominant logic for AI knowledge bases and theorem proving.</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--purple);">
+      <div class="ic-icon">🌌</div>
+      <div class="ic-title" style="color:var(--purple);">Higher-Order Logic (HOL)</div>
+      <p>Extends FOL by allowing <strong>quantification over predicates and functions</strong> themselves.</p>
+      <div class="formula" style="border-color:var(--purple); color:var(--purple); font-size:.75rem;">∀P (P(x) → P(y))</div>
+      <p class="text-xs" style="color:var(--ink-mid); margin-top:8px;">Extremely expressive but harder to decide. Used in formal verification of complex systems.</p>
+    </div>
+  </div>
+  <div class="compare-bar" style="margin-top:14px; flex:0 0 auto; animation:fadeUp .6s .4s ease both;">
+    <div class="cb-side" style="background:linear-gradient(135deg,#fff8f8,#fff);">
+      <div class="cb-head" style="color:var(--accent); font-size:.72rem;">PL → FOL → HOL: Increasing Expressiveness</div>
+      <ul><li>PL: Simplest, always decidable</li><li>FOL: Semi-decidable, most practical for AI</li><li>HOL: Most expressive, undecidable in general</li></ul>
+    </div>
+    <div class="cb-side" style="background:linear-gradient(135deg,#f8f0ff,#fff);">
+      <div class="cb-head" style="color:var(--purple); font-size:.72rem;">Axioms &amp; Inference Rules</div>
+      <ul><li><strong>Axioms:</strong> Self-evident truths accepted without proof</li><li><strong>Inference Rules:</strong> Derive new truths from known ones</li><li><strong>Modus Ponens:</strong> If P and P→Q, then Q</li></ul>
+    </div>
+  </div>
+  <div class="slide-tag">66 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 67 – Theorem Proving Process ════════════════ -->
+<div class="slide content-slide" id="s67">
+  <div class="label-strip ls-purple"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--purple)"></span>Theorem Proving Process</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--purple); flex:0 0 auto;">
+        <div class="ib-label" style="color:var(--purple);">Three-Stage Process</div>
+        <p>ATP systems follow a structured process to convert natural-language theorems into formal proofs.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Worked Example</div>
+        <div class="formula" style="border-color:var(--purple); color:var(--purple); font-size:.82rem;">Prove: ((P→Q) ∧ (Q→R)) → (P→R)</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Holds for all cases where premise is true → it's a <strong>tautology</strong>.</p>
+        <div class="formula" style="border-color:var(--accent3); color:var(--accent3); font-size:.82rem; margin-top:10px;">Prove: ∀x Man(x)→Mortal(x), Man(Socrates) ⊢ Mortal(Socrates)</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Resolution: Convert to clauses → assume negation → derive contradiction → QED.</p>
+      </div>
+    </div>
+    <div>
+      <div class="flow-steps" style="flex-direction:column; border:none; gap:10px; flex:1 1 auto;">
+        <div class="step-card" style="animation-delay:.05s;">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Problem Formulation</div>
+            <p>Translate the theorem and axioms into formal logic (PL, FOL, or HOL). Define predicates, variables, and rules.</p>
+          </div>
+        </div>
+        <div class="step-card" style="animation-delay:.15s;">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Search Space Exploration</div>
+            <p>ATP systems explore logical relationships using algorithms — applying inference rules to expand the knowledge frontier.</p>
+          </div>
+        </div>
+        <div class="step-card" style="animation-delay:.25s;">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Proof Discovery</div>
+            <p>A sequence of logical steps either <strong>proves the theorem</strong> or shows a <strong>contradiction</strong> (disproving the negation).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">67 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 68 – Techniques in ATP ══════════════════════ -->
+<div class="slide content-slide" id="s68">
+  <div class="label-strip ls-purple"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--purple)"></span>Techniques in Automated Theorem Proving</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">🎯</div>
+      <div class="ic-title" style="color:var(--accent2);">DPLL Algorithm</div>
+      <p>Backtracking-based algorithm for <strong>propositional logic satisfiability</strong>. Systematically assigns truth values (T/F) and backtracks on conflicts.</p>
+      <div class="formula" style="border-color:var(--accent2); font-size:.75rem;">Assign → Propagate → Backtrack</div>
+      <div class="success-box" style="margin-top:auto; padding:10px 14px;">
+        <div class="sb-label">Analogy</div>
+        <p class="text-xs">Like solving <strong>Sudoku</strong> — assign numbers, undo when you hit a conflict.</p>
+      </div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--gold);">
+      <div class="ic-icon">✏️</div>
+      <div class="ic-title" style="color:var(--gold);">Term Rewriting</div>
+      <p>Simplifies expressions by applying <strong>predefined rewrite rules</strong>. Reduces complex expressions to canonical form.</p>
+      <div class="formula" style="border-color:var(--gold); color:var(--gold); font-size:.75rem;">(x * 1) → x</div>
+      <div class="highlight-box" style="margin-top:auto; padding:10px 14px;">
+        <div class="hb-label">Example</div>
+        <p class="text-xs">Identity rule: x × 1 = x. Applied automatically to simplify algebraic proofs.</p>
+      </div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent3);">
+      <div class="ic-icon">🔄</div>
+      <div class="ic-title" style="color:var(--accent3);">Saturation Algorithms</div>
+      <p>Used in FOL — repeatedly applies <strong>inference rules</strong> (e.g., resolution) until all possible conclusions are derived.</p>
+      <div class="formula" style="border-color:var(--accent3); color:var(--accent3); font-size:.75rem;">{P, ¬P∨Q, ¬Q} → ⊥ (contradiction)</div>
+      <div class="success-box" style="margin-top:auto; padding:10px 14px; border-color:var(--accent3);">
+        <div class="sb-label">Result</div>
+        <p class="text-xs">Empty clause → proves set is <strong>unsatisfiable</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <table class="styled-table" style="margin-top:14px; flex:0 0 auto; animation:fadeUp .5s .4s ease both;">
+    <thead><tr><th>Technique</th><th>Logic Type</th><th>Best For</th></tr></thead>
+    <tbody>
+      <tr><td><strong>DPLL</strong></td><td>Propositional Logic</td><td>SAT solving, circuit verification</td></tr>
+      <tr><td><strong>Term Rewriting</strong></td><td>Equational Logic</td><td>Algebraic simplification</td></tr>
+      <tr><td><strong>Saturation</strong></td><td>First-Order Logic</td><td>Full theorem proving, AI reasoning</td></tr>
+    </tbody>
+  </table>
+  <div class="slide-tag">68 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 69 – ATP Applications ══════════════════════ -->
+<div class="slide content-slide" id="s69">
+  <div class="label-strip ls-purple"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--purple)"></span>Applications of Automated Theorem Proving</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">📐</div>
+      <div class="ic-title" style="color:var(--accent2);">Mathematics</div>
+      <p>ATP acts like a "jigsaw puzzle solver" for mathematicians — finds the right pieces and shows how they fit. Handles the <strong>boring, repetitive work</strong> automatically.</p>
+      <ul class="bullet-list" style="flex:0 0 auto; margin-top:8px;">
+        <li><span class="bull" style="background:var(--accent2)"></span><span>Proving complex theorems automatically</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span>Verifying algebraic identities</span></li>
+      </ul>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--purple);">
+      <div class="ic-icon">🤖</div>
+      <div class="ic-title" style="color:var(--purple);">Artificial Intelligence</div>
+      <p>Like a "super-smart detective's assistant" — helps AI <strong>connect the dots logically</strong> and make decisions that make sense.</p>
+      <ul class="bullet-list" style="flex:0 0 auto; margin-top:8px;">
+        <li><span class="bull" style="background:var(--purple)"></span><span>Boosts clarity and consistency of AI reasoning</span></li>
+        <li><span class="bull" style="background:var(--purple)"></span><span>Formal verification of AI decision systems</span></li>
+      </ul>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent3);">
+      <div class="ic-icon">🔒</div>
+      <div class="ic-title" style="color:var(--accent3);">Formal Verification</div>
+      <p>Like "double-checking a recipe before baking" — verifies that every instruction in a program is correct before deployment.</p>
+      <ul class="bullet-list" style="flex:0 0 auto; margin-top:8px;">
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Checks software for logic bugs and errors</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Essential in aerospace, medical, and financial systems</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="highlight-box" style="margin-top:14px; flex:0 0 auto; animation:fadeUp .5s .5s ease both;">
+    <div class="hb-label">Challenges</div>
+    <p class="text-sm"><strong>Scalability:</strong> Struggles with large, complex problems. &nbsp;|&nbsp; <strong>Expressiveness:</strong> Limited in higher-order logic and creative reasoning. &nbsp;|&nbsp; <strong>Usability:</strong> Often requires deep expertise to use effectively.</p>
+  </div>
+  <div class="slide-tag">69 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 70 – ATP Conclusion ════════════════════════ -->
+<div class="slide content-slide" id="s70">
+  <div class="label-strip ls-purple"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--purple)"></span>Conclusion — Automated Theorem Proving</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="big-quote">
+        <p>ATP is a critical tool in modern technology and mathematics — verifying the correctness of software and hardware systems, and supporting mathematicians by automating repetitive proof steps.</p>
+        <div class="bq-source">— COMP 564, Unit 4</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title" style="color:var(--purple);">Key Roles of ATP</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--purple)"></span><span>Verifying <strong>correctness of software</strong> and hardware systems</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span>Automating <strong>repetitive steps</strong> in mathematical proofs</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span>Enhancing <strong>efficiency and accuracy</strong> in mathematical research</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span>Enabling <strong>formal verification</strong> of AI and safety-critical systems</span></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1 1 auto; background:linear-gradient(135deg,#f8f0ff,#fff); border-color:var(--purple);">
+        <div class="card-title" style="color:var(--purple);">ATP at a Glance</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <span class="tag-chip">Formal Logic</span>
+          <span class="tag-chip">Resolution</span>
+          <span class="tag-chip">DPLL</span>
+          <span class="tag-chip">Modus Ponens</span>
+          <span class="tag-chip">Software Verification</span>
+          <span class="tag-chip">AI Safety</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">70 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+
+<!-- ══ SLIDE 71 – Section: Rule-Based Inference ═══════════ -->
+<div class="slide section-cover" id="s71">
+  <div class="label-strip ls-teal"></div>
+  <div class="section-number">Unit 4 · Part II</div>
+  <h2>Rule-Based<br>Inference Systems</h2>
+  <div class="section-rule" style="background:var(--teal);"></div>
+  <div class="section-desc">AI systems that derive conclusions from known facts using IF-THEN rules — mimicking human expert decision-making.</div>
+  <div class="icon-cluster"><span>⚡</span><span>🧠</span><span>🔗</span></div>
+  <div class="big-num">7</div>
+  <div class="slide-tag">71 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 72 – Introduction to Rule-Based Systems ══════ -->
+<div class="slide content-slide" id="s72">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Introduction to Rule-Based Inference Systems</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--teal);background:linear-gradient(135deg,#f0fffe,#fff);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--teal);">Definition</div>
+        <p>A type of <strong>Expert System</strong> in AI that uses a set of <strong>IF-THEN rules</strong> to derive conclusions from given facts — mimicking human decision-making via logical inference on knowledge bases.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Classic Example</div>
+        <div class="formula" style="border-color:var(--teal);color:var(--teal);">IF fever AND cough THEN flu</div>
+      </div>
+      <div class="card" style="flex:1 1 auto;background:linear-gradient(135deg,#fff8f8,#fff);border-color:var(--accent);">
+        <div class="card-title" style="color:var(--accent);">⚠️ Important Distinction</div>
+        <p class="text-sm">Rule-based systems are <strong>NOT AI/ML</strong> in the modern sense. They do <strong>not learn or update</strong> on their own — rules are always manually defined by domain experts.</p>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 320" style="width:100%;max-height:320px;animation:fadeIn .8s .2s ease both;">
+        <defs>
+          <marker id="art" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#0d7a8a"/></marker>
+          <marker id="arb" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#1a3a6b"/></marker>
+        </defs>
+        <rect x="0" y="0" width="300" height="320" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <rect x="30" y="24" width="120" height="38" rx="6" fill="#f0fffe" stroke="#0d7a8a" stroke-width="2"/>
+        <text x="90" y="47" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#0d7a8a">FACTS (Input)</text>
+        <rect x="30" y="86" width="120" height="38" rx="6" fill="#fffbf0" stroke="#b8860b" stroke-width="2"/>
+        <text x="90" y="109" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#b8860b">KNOWLEDGE BASE</text>
+        <line x1="148" y1="44" x2="180" y2="100" stroke="#0d7a8a" stroke-width="1.8" marker-end="url(#art)"/>
+        <line x1="150" y1="105" x2="180" y2="150" stroke="#b8860b" stroke-width="1.8" marker-end="url(#arb)"/>
+        <ellipse cx="220" cy="172" rx="62" ry="32" fill="#0d7a8a"/>
+        <text x="220" y="167" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">INFERENCE</text>
+        <text x="220" y="183" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">ENGINE</text>
+        <rect x="130" y="240" width="180" height="52" rx="8" fill="#0d0d0d"/>
+        <text x="220" y="262" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">CONCLUSION</text>
+        <text x="220" y="280" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#aaa" font-style="italic">New Fact / Decision</text>
+        <line x1="220" y1="204" x2="220" y2="240" stroke="#0d7a8a" stroke-width="2" marker-end="url(#art)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">72 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 73 – Components of a Rule-Based System ═══════ -->
+<div class="slide content-slide" id="s73">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Components of a Rule-Based System</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="icon-card" style="border-top:5px solid var(--teal);">
+      <div class="ic-icon">📚</div>
+      <div class="ic-title" style="color:var(--teal);">① Knowledge Base (KB)</div>
+      <p>Stores <strong>facts and rules</strong> in IF-THEN form. The complete repository of domain expertise.</p>
+      <div class="formula" style="border-color:var(--teal);color:var(--teal);font-size:.78rem;margin-top:auto;">IF switch ON → light ON</div>
+      <p class="text-xs" style="color:var(--ink-mid);margin-top:6px;">Contains declarative knowledge (what is true) and procedural knowledge (what to do).</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">⚙️</div>
+      <div class="ic-title" style="color:var(--accent2);">② Inference Engine</div>
+      <p>The <strong>core processing unit</strong> that applies logical reasoning to derive conclusions from the knowledge base.</p>
+      <div class="formula" style="font-size:.78rem;margin-top:auto;">To turn on light → turn on switch</div>
+      <p class="text-xs" style="color:var(--ink-mid);margin-top:6px;">Uses forward or backward chaining to navigate the rule space.</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent3);">
+      <div class="ic-icon">🗃️</div>
+      <div class="ic-title" style="color:var(--accent3);">③ Working Memory</div>
+      <p>The <strong>Fact Database</strong>. Stores known facts used by the inference engine to infer new facts dynamically.</p>
+      <div class="formula" style="border-color:var(--accent3);color:var(--accent3);font-size:.78rem;margin-top:auto;">Current runtime state of all facts</div>
+      <p class="text-xs" style="color:var(--ink-mid);margin-top:6px;">Updated as new facts are inferred during the reasoning process.</p>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:14px;flex:0 0 auto;animation:fadeUp .5s .4s ease both;">
+    <div class="ib-label">How They Work Together</div>
+    <p class="text-sm">The <strong>Inference Engine</strong> matches KB conditions against Working Memory facts. When a match fires, new facts are added — repeating until a goal is reached or no rules fire.</p>
+  </div>
+  <div class="slide-tag">73 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 74 – Forward Chaining ══════════════════════════ -->
+<div class="slide content-slide" id="s74">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Forward Chaining — Data-Driven Inference</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--teal);flex:0 0 auto;">
+        <div class="ib-label" style="color:var(--teal);">Definition</div>
+        <p>Starts with <strong>known facts</strong> and applies rules iteratively to deduce new facts — until a goal is reached or no more rules apply.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Example Scenario</div>
+        <div class="formula" style="border-color:var(--teal);color:var(--teal);">Fact: "It is raining."</div>
+        <div class="formula">IF raining → roads are wet</div>
+        <div class="formula">IF roads wet → drive slowly</div>
+        <div class="formula" style="border-color:var(--accent3);color:var(--accent3);">∴ Conclusion: "Drive slowly."</div>
+      </div>
+      <div class="success-box" style="flex:1 1 auto;border-color:var(--teal);">
+        <div class="sb-label" style="color:var(--teal);">Key Characteristics</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Data-driven</strong> — starts from facts, expands outward</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span>Used in <strong>predictive systems</strong></span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span>Adds new facts iteratively each cycle</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 280 320" style="width:100%;max-height:320px;animation:fadeIn .8s .2s ease both;">
+        <rect x="0" y="0" width="280" height="320" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="140" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">FORWARD CHAINING</text>
+        <rect x="50" y="34" width="180" height="36" rx="6" fill="#f0fffe" stroke="#0d7a8a" stroke-width="2"/>
+        <text x="140" y="56" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#0d7a8a">FACTS: fever + cough</text>
+        <line x1="140" y1="70" x2="140" y2="90" stroke="#888" stroke-width="1.5" marker-end="url(#art)"/>
+        <rect x="34" y="90" width="212" height="36" rx="6" fill="#fff" stroke="#b8860b"/>
+        <text x="140" y="112" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#b8860b">Apply Rule 1 → flu</text>
+        <line x1="140" y1="126" x2="140" y2="146" stroke="#888" stroke-width="1.5" marker-end="url(#art)"/>
+        <rect x="34" y="146" width="212" height="36" rx="6" fill="#fff" stroke="#1a3a6b"/>
+        <text x="140" y="168" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b">Apply Rule 2 → viral infection</text>
+        <line x1="140" y1="182" x2="140" y2="202" stroke="#888" stroke-width="1.5" marker-end="url(#arb)"/>
+        <rect x="34" y="202" width="212" height="36" rx="6" fill="#fff" stroke="#1a7a4a"/>
+        <text x="140" y="224" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a">Apply Rule 3 → antiviral</text>
+        <line x1="140" y1="238" x2="140" y2="258" stroke="#888" stroke-width="1.5" marker-end="url(#art)"/>
+        <rect x="34" y="258" width="212" height="46" rx="8" fill="#0d7a8a"/>
+        <text x="140" y="278" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">RECOMMENDATION</text>
+        <text x="140" y="295" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#cef" font-style="italic">Antiviral medication ✅</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">74 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 75 – Backward Chaining + Comparison ══════════ -->
+<div class="slide content-slide" id="s75">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Backward Chaining — Goal-Driven Inference</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--teal);background:linear-gradient(135deg,#f0fffe,#fff);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--teal);">Definition</div>
+        <p>Starts with the <strong>goal</strong> and works backward to determine if known facts support it. Used in diagnostic systems trying to prove a hypothesis.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">COVID-19 Diagnosis Example</div>
+        <div class="formula" style="border-color:var(--teal);color:var(--teal);">Goal: Does patient have COVID-19?</div>
+        <div class="formula">Rule 5: IF flu AND loss of smell → COVID-19</div>
+        <div class="formula">Check flu? ✅ Yes</div>
+        <div class="formula">Check loss of taste/smell? ❌ No</div>
+        <div class="formula" style="border-color:var(--accent);color:var(--accent);">∴ Hypothesis REJECTED — not COVID-19</div>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:12px;">Forward vs Backward Chaining</div>
+      <table class="styled-table" style="flex:1 1 auto;">
+        <thead><tr><th>Aspect</th><th style="color:#0d7a8a;">Forward</th><th style="color:var(--accent);">Backward</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Start</strong></td><td>Known Facts</td><td>Goal / Hypothesis</td></tr>
+          <tr><td><strong>Direction</strong></td><td>Facts → Goal</td><td>Goal → Facts</td></tr>
+          <tr><td><strong>Type</strong></td><td>Data-driven</td><td>Goal-driven</td></tr>
+          <tr><td><strong>Process</strong></td><td>Adds facts iteratively</td><td>Verifies conditions backward</td></tr>
+          <tr><td><strong>Best For</strong></td><td>Predictive systems</td><td>Diagnostic systems</td></tr>
+          <tr><td><strong>Example</strong></td><td>Symptoms → Disease</td><td>Disease? → Check symptoms</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-tag">75 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 76 – Medical Expert System Case Study ════════ -->
+<div class="slide content-slide" id="s76">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Case Study — Medical Expert System</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--teal);flex:0 0 auto;">
+        <div class="ib-label" style="color:var(--teal);">Scenario</div>
+        <p>A medical expert system diagnoses illnesses based on symptoms using rule-based inference.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Knowledge Base — IF-THEN Rules</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Rule 1:</strong> IF fever AND cough → flu</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Rule 2:</strong> IF flu AND body aches → viral infection</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Rule 3:</strong> IF viral infection → antiviral medication</span></li>
+          <li><span class="bull" style="background:var(--accent)"></span><span><strong>Rule 4:</strong> IF rash AND joint pain → dengue fever</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Rule 5:</strong> IF flu AND loss of smell → COVID-19</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:10px;">Forward Chaining Step-by-Step</div>
+      <div class="flow-steps" style="flex-direction:column;border:none;gap:8px;flex:1 1 auto;">
+        <div class="step-card" style="animation-delay:.05s;border-color:var(--teal);">
+          <div class="step-num" style="font-size:1.4rem;">①</div>
+          <div class="step-body"><div class="step-title">Given Facts</div><p>Patient: <strong>Fever, Cough, Body Aches</strong></p></div>
+        </div>
+        <div class="step-card" style="animation-delay:.15s;border-color:var(--teal);">
+          <div class="step-num" style="font-size:1.4rem;">②</div>
+          <div class="step-body"><div class="step-title">Apply Rule 1</div><p>Fever + Cough → <strong>Patient may have flu</strong></p></div>
+        </div>
+        <div class="step-card" style="animation-delay:.25s;border-color:var(--teal);">
+          <div class="step-num" style="font-size:1.4rem;">③</div>
+          <div class="step-body"><div class="step-title">Apply Rule 2</div><p>Flu + Body Aches → <strong>Viral infection detected</strong></p></div>
+        </div>
+        <div class="step-card" style="animation-delay:.35s;border-color:var(--accent3);background:linear-gradient(135deg,#f0fff4,#fff);">
+          <div class="step-num" style="font-size:1.4rem;background:linear-gradient(135deg,var(--accent3),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">④</div>
+          <div class="step-body"><div class="step-title" style="color:var(--accent3);">Final Recommendation</div><p>Viral infection → <strong>Recommend antiviral ✅</strong></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">76 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 77 – Conflict Resolution Methods ════════════ -->
+<div class="slide content-slide" id="s77">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Conflict Resolution Methods</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--teal);flex:0 0 auto;">
+        <div class="ib-label" style="color:var(--teal);">The Problem</div>
+        <p>When <strong>multiple rules match</strong> simultaneously, the inference engine must decide which rule to fire first. Conflict resolution strategies govern this choice.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Priority-Based</div>
+        <p class="text-sm">Assigns a <strong>priority value</strong> to each rule. Rule with highest priority fires first.</p>
+        <div class="formula" style="border-color:var(--teal);color:var(--teal);font-size:.8rem;">Rule A (priority=10) fires before Rule B (priority=5)</div>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Specificity-Based</div>
+        <p class="text-sm">Selects the rule with the <strong>most specific conditions</strong> over general ones.</p>
+        <div class="card-title" style="margin-top:12px;">Recency-Based</div>
+        <p class="text-sm">Gives preference to the <strong>most recently triggered</strong> rule.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Rule Order (First-Match)</div>
+        <p class="text-sm">Follows a <strong>fixed order</strong> — executes the first matching rule in sequence. Simple and predictable.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Random Selection</div>
+        <p class="text-sm">When multiple rules have equal precedence, <strong>randomly selects</strong> one to execute.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;background:linear-gradient(135deg,#f0f7ff,#fff);border-color:var(--accent2);">
+        <div class="card-title" style="color:var(--accent2);">Context-Based (Meta-Rules)</div>
+        <p class="text-sm">Uses <strong>higher-level meta-rules</strong> to determine which rule should execute in a given context. Most powerful and flexible approach.</p>
+        <div class="formula" style="font-size:.78rem;margin-top:8px;">Meta-rule: IF emergency context → priority rules first</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">77 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 78 – Advantages & Disadvantages ═════════════ -->
+<div class="slide content-slide" id="s78">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Advantages &amp; Disadvantages of Rule-Based Systems</h2>
+  <div class="slide-rule"></div>
+  <div class="compare-bar stagger">
+    <div class="cb-side" style="background:linear-gradient(135deg,#f0fff4,#fff);">
+      <div class="cb-head" style="color:var(--accent3);">✔ Advantages</div>
+      <ul>
+        <li>Easy to understand and implement using rule-based logic</li>
+        <li>Decisions are <strong>fully explainable</strong> — follow explicit rules</li>
+        <li>New rules added without modifying existing ones (<strong>modular</strong>)</li>
+        <li><strong>Consistent, repeatable</strong> decisions — no randomness</li>
+        <li>No need for large training datasets unlike ML</li>
+        <li>Suitable for well-defined, <strong>stable domains</strong></li>
+      </ul>
+    </div>
+    <div class="cb-side" style="background:linear-gradient(135deg,#fff8f8,#fff);">
+      <div class="cb-head" style="color:var(--accent);">✘ Disadvantages</div>
+      <ul>
+        <li>Large rule bases become <strong>hard to manage</strong> as they grow</li>
+        <li>Does <strong>not self-improve</strong> — manual updates always required</li>
+        <li>Inference can be <strong>slow</strong> when rule base is large</li>
+        <li>Cannot handle situations <strong>outside pre-defined rules</strong></li>
+        <li>Knowledge acquisition bottleneck — domain experts are scarce</li>
+        <li>Poor performance with <strong>noisy or uncertain data</strong></li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-tag">78 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 79 – Real-World Applications ════════════════ -->
+<div class="slide content-slide" id="s79">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Real-World Applications of Rule-Based Systems</h2>
+  <div class="slide-rule"></div>
+  <div class="app-grid stagger">
+    <div class="app-card" style="border-top:3px solid var(--teal);"><span class="app-icon">🏥</span><span class="app-label">Medical Diagnosis<br>MYCIN</span></div>
+    <div class="app-card" style="border-top:3px solid var(--accent);"><span class="app-icon">💳</span><span class="app-label">Fraud Detection<br>Banking</span></div>
+    <div class="app-card" style="border-top:3px solid var(--accent2);"><span class="app-icon">💬</span><span class="app-label">Chatbots &amp;<br>Virtual Assistants</span></div>
+    <div class="app-card" style="border-top:3px solid var(--accent3);"><span class="app-icon">🔧</span><span class="app-label">Automated<br>Troubleshooting</span></div>
+    <div class="app-card" style="border-top:3px solid var(--gold);"><span class="app-icon">🏦</span><span class="app-label">Loan Approval<br>Credit Risk</span></div>
+    <div class="app-card" style="border-top:3px solid var(--purple);"><span class="app-icon">⚖️</span><span class="app-label">Legal<br>Reasoning</span></div>
+    <div class="app-card" style="border-top:3px solid var(--accent2);"><span class="app-icon">🛡️</span><span class="app-label">Cybersecurity<br>Rules</span></div>
+    <div class="app-card" style="border-top:3px solid var(--accent3);"><span class="app-icon">🌾</span><span class="app-label">Agricultural<br>Advisory</span></div>
+  </div>
+  <div class="two-col" style="flex:0 0 auto;margin-top:14px;animation:fadeUp .5s .5s ease both;">
+    <div class="highlight-box" style="flex:1 1 auto;margin:0;">
+      <div class="hb-label">MYCIN — Medical Rule System</div>
+      <p class="text-sm">Diagnoses bacterial infections and recommends antibiotics. One of the earliest and most successful rule-based medical AI systems.</p>
+    </div>
+    <div class="info-box" style="flex:1 1 auto;margin:0;">
+      <div class="ib-label">Fraud Detection Rule Example</div>
+      <p class="text-sm"><strong>IF</strong> unusual transaction pattern detected <strong>THEN</strong> flag as fraud — processes millions of transactions in real time.</p>
+    </div>
+  </div>
+  <div class="slide-tag">79 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 80 – Section: Expert Systems ════════════════ -->
+<div class="slide section-cover" id="s80">
+  <div class="label-strip ls-blue"></div>
+  <div class="section-number">Unit 4 · Part III</div>
+  <h2>Introduction to<br>Expert Systems</h2>
+  <div class="section-rule" style="background:var(--accent2);"></div>
+  <div class="section-desc">AI systems that simulate human expert decision-making to solve complex, domain-specific problems with consistency and accuracy.</div>
+  <div class="icon-cluster"><span>🧑‍⚕️</span><span>🤖</span><span>💡</span></div>
+  <div class="big-num">8</div>
+  <div class="slide-tag">80 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 81 – What is an Expert System? ══════════════ -->
+<div class="slide content-slide" id="s81">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>What is an Expert System?</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--accent2);background:linear-gradient(135deg,#f0f7ff,#fff);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--accent2);">Definition</div>
+        <p>An Expert System <strong>mimics human expert decision-making</strong> using AI techniques. It models the problem-solving ability of a human expert in a specific domain.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Key Properties</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent2)"></span><span>Solves <strong>complex problems</strong> in specific domains</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span>Uses expert knowledge as <strong>rules and data</strong></span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span>Provides <strong>consistent, explainable</strong> decisions</span></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Famous Expert Systems</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <span class="tag-chip">MYCIN</span><span class="tag-chip">DENDRAL</span><span class="tag-chip">XCON</span><span class="tag-chip">CADUCEUS</span>
+        </div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">MYCIN: bacterial diagnosis · DENDRAL: chemical analysis · XCON: computer configuration</p>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 290 310" style="width:100%;max-height:310px;animation:fadeIn .8s .2s ease both;">
+        <rect x="0" y="0" width="290" height="310" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="145" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".1em">EXPERT SYSTEM STRUCTURE</text>
+        <ellipse cx="145" cy="68" rx="80" ry="30" fill="#1a3a6b"/>
+        <text x="145" y="63" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">HUMAN EXPERT</text>
+        <text x="145" y="79" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#aac" font-style="italic">Knowledge &amp; Rules</text>
+        <line x1="145" y1="98" x2="145" y2="118" stroke="#888" stroke-width="1.5" marker-end="url(#arb)"/>
+        <rect x="55" y="118" width="180" height="36" rx="6" fill="#fff" stroke="#b8860b" stroke-width="2"/>
+        <text x="145" y="141" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#b8860b">KNOWLEDGE BASE</text>
+        <line x1="145" y1="154" x2="145" y2="174" stroke="#888" stroke-width="1.5" marker-end="url(#arb)"/>
+        <rect x="55" y="174" width="180" height="36" rx="6" fill="#fff" stroke="#0d7a8a" stroke-width="2"/>
+        <text x="145" y="197" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#0d7a8a">INFERENCE ENGINE</text>
+        <line x1="145" y1="210" x2="145" y2="230" stroke="#888" stroke-width="1.5" marker-end="url(#arb)"/>
+        <rect x="55" y="230" width="180" height="52" rx="8" fill="#1a3a6b"/>
+        <text x="145" y="252" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">USER INTERFACE</text>
+        <text x="145" y="270" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#aac" font-style="italic">Answers · Explanations · Advice</text>
+        <line x1="38" y1="256" x2="55" y2="256" stroke="#888" stroke-width="1.5" marker-end="url(#arb)"/>
+        <text x="8" y="260" font-family="'Source Serif 4',serif" font-size="10" fill="#888">User</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">81 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 82 – Components of Expert System ════════════ -->
+<div class="slide content-slide" id="s82">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Components of an Expert System</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="step-card" style="animation-delay:.05s;border-color:var(--gold);">
+        <div class="step-num">❤️</div>
+        <div class="step-body"><div class="step-title" style="color:var(--gold);">Knowledge Base</div>
+        <p>The <strong>heart</strong> — contains all facts, rules, and expert knowledge for the domain. Accuracy directly impacts performance.</p></div>
+      </div>
+      <div class="step-card" style="animation-delay:.15s;border-color:var(--accent2);">
+        <div class="step-num">🧠</div>
+        <div class="step-body"><div class="step-title" style="color:var(--accent2);">Inference Engine</div>
+        <p>The <strong>brain</strong> — processes knowledge base to draw conclusions via forward or backward chaining.</p></div>
+      </div>
+      <div class="step-card" style="animation-delay:.25s;border-color:var(--teal);">
+        <div class="step-num">🖥️</div>
+        <div class="step-body"><div class="step-title" style="color:var(--teal);">User Interface</div>
+        <p>The <strong>bridge</strong> — intuitive gateway for non-experts to interact with the system effectively.</p></div>
+      </div>
+    </div>
+    <div>
+      <div class="step-card" style="animation-delay:.35s;border-color:var(--accent3);">
+        <div class="step-num">📣</div>
+        <div class="step-body"><div class="step-title" style="color:var(--accent3);">Explanation Module</div>
+        <p>Explains <strong>how and why</strong> the system reached a conclusion. Critical for trust and transparency.</p></div>
+      </div>
+      <div class="step-card" style="animation-delay:.45s;border-color:var(--purple);">
+        <div class="step-num">🔄</div>
+        <div class="step-body"><div class="step-title" style="color:var(--purple);">Knowledge Acquisition</div>
+        <p>Responsible for <strong>updating and expanding</strong> the knowledge base to stay current.</p></div>
+      </div>
+      <div class="info-box" style="flex:1 1 auto;border-color:var(--accent2);">
+        <div class="ib-label">Human Expert + Knowledge Engineer</div>
+        <p class="text-sm">Domain experts provide knowledge; knowledge engineers translate it into IF-THEN rules and structures.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">82 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 83 – Why Expert Systems? ════════════════════ -->
+<div class="slide content-slide" id="s83">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Why Do We Need Expert Systems?</h2>
+  <div class="slide-rule"></div>
+  <div class="five-col stagger" style="flex:1 1 auto;">
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">🎯</div>
+      <div class="ic-title" style="color:var(--accent2);">Consistency &amp; Accuracy</div>
+      <p>Reduces human errors. Same rules applied every time — no fatigue, no bias.</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--teal);">
+      <div class="ic-icon">🕰️</div>
+      <div class="ic-title" style="color:var(--teal);">24/7 Availability</div>
+      <p>Works without breaks, vacations, or sick days. Always available when needed.</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent3);">
+      <div class="ic-icon">🏋️</div>
+      <div class="ic-title" style="color:var(--accent3);">Handles Complexity</div>
+      <p>Processes large volumes of data and complex rule interactions efficiently.</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--gold);">
+      <div class="ic-icon">💰</div>
+      <div class="ic-title" style="color:var(--gold);">Cost-Effective</div>
+      <p>Reduces dependency on expensive human experts for routine decisions.</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--purple);">
+      <div class="ic-icon">🗄️</div>
+      <div class="ic-title" style="color:var(--purple);">Knowledge Preservation</div>
+      <p>Stores expertise permanently — prevents knowledge loss when experts retire.</p>
+    </div>
+  </div>
+  <div class="highlight-box" style="margin-top:14px;flex:0 0 auto;animation:fadeUp .5s .6s ease both;">
+    <div class="hb-label">Limitations</div>
+    <p class="text-sm"><strong>Lack of common sense</strong> — can't handle situations outside KB &nbsp;|&nbsp; <strong>High development cost</strong> &nbsp;|&nbsp; <strong>Depends on KB quality</strong> — garbage in, garbage out.</p>
+  </div>
+  <div class="slide-tag">83 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 84 – Applications of Expert Systems ═════════ -->
+<div class="slide content-slide" id="s84">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Applications of Expert Systems</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger" style="flex:1 1 auto;">
+    <div class="icon-card" style="border-top:5px solid var(--accent);">
+      <div class="ic-icon">🏥</div>
+      <div class="ic-title" style="color:var(--accent);">Healthcare</div>
+      <p>Diagnosis, treatment recommendations, and drug prescriptions.</p>
+      <div class="formula" style="border-color:var(--accent);color:var(--accent);font-size:.75rem;margin-top:auto;">MYCIN — bacterial infection diagnosis</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">💼</div>
+      <div class="ic-title" style="color:var(--accent2);">Finance &amp; Banking</div>
+      <p>Fraud detection, risk analysis, and automated trading systems.</p>
+      <div class="formula" style="font-size:.75rem;margin-top:auto;">Loan approval &amp; credit risk analysis</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent3);">
+      <div class="ic-icon">🏭</div>
+      <div class="ic-title" style="color:var(--accent3);">Manufacturing</div>
+      <p>Quality control and predictive maintenance for industrial systems.</p>
+      <div class="formula" style="border-color:var(--accent3);color:var(--accent3);font-size:.75rem;margin-top:auto;">XCON — computer system configuration</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--gold);">
+      <div class="ic-icon">🌾</div>
+      <div class="ic-title" style="color:var(--gold);">Agriculture</div>
+      <p>Crop disease diagnosis, pest control, and yield prediction.</p>
+      <div class="formula" style="border-color:var(--gold);color:var(--gold);font-size:.75rem;margin-top:auto;">DENDRAL — chemical analysis</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--purple);">
+      <div class="ic-icon">⚖️</div>
+      <div class="ic-title" style="color:var(--purple);">Law &amp; Forensics</div>
+      <p>Legal reasoning, case analysis, and forensic investigations.</p>
+      <div class="formula" style="border-color:var(--purple);color:var(--purple);font-size:.75rem;margin-top:auto;">Contract analysis systems</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--teal);">
+      <div class="ic-icon">🎓</div>
+      <div class="ic-title" style="color:var(--teal);">Education &amp; Training</div>
+      <p>Intelligent tutoring systems adapting to individual learner progress.</p>
+      <div class="formula" style="border-color:var(--teal);color:var(--teal);font-size:.75rem;margin-top:auto;">Adaptive learning platforms</div>
+    </div>
+  </div>
+  <div class="slide-tag">84 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 85 – Advantages & Challenges ════════════════ -->
+<div class="slide content-slide" id="s85">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Advantages &amp; Challenges of Expert Systems</h2>
+  <div class="slide-rule"></div>
+  <div class="compare-bar stagger">
+    <div class="cb-side" style="background:linear-gradient(135deg,#f0fff4,#fff);">
+      <div class="cb-head" style="color:var(--accent3);">✔ Advantages</div>
+      <ul>
+        <li>Reduces human error through <strong>consistent rule application</strong></li>
+        <li>Provides <strong>expert-level decisions</strong> to non-experts</li>
+        <li>Available <strong>24/7</strong> without fatigue or inconsistency</li>
+        <li>Helps in <strong>training and education</strong> — teaches reasoning</li>
+        <li>Preserves and propagates rare domain expertise permanently</li>
+        <li>Handles high volumes quickly and cost-effectively</li>
+      </ul>
+    </div>
+    <div class="cb-side" style="background:linear-gradient(135deg,#fff8f8,#fff);">
+      <div class="cb-head" style="color:var(--accent);">✘ Challenges</div>
+      <ul>
+        <li>High <strong>initial development cost</strong> — knowledge engineering is expensive</li>
+        <li>Requires <strong>continuous manual updates</strong> to stay relevant</li>
+        <li>Lacks <strong>human intuition</strong> and common-sense reasoning</li>
+        <li>Cannot handle knowledge <strong>outside its defined domain</strong></li>
+        <li>Knowledge acquisition bottleneck — domain experts are rare</li>
+        <li>Brittle under <strong>uncertain or noisy</strong> input data</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-tag">85 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 86 – Expert System Conclusion ═══════════════ -->
+<div class="slide content-slide" id="s86">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Conclusion — Expert Systems</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="big-quote">
+        <p>Expert systems are a crucial aspect of AI, providing intelligent decision-making capabilities across various domains. By emulating human expertise, they offer valuable insights, consistent solutions, and efficiency. Despite limitations, expert systems continue to evolve.</p>
+        <div class="bq-source">— COMP 564, Unit 4</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="flex:0 0 auto;background:linear-gradient(135deg,#f0f7ff,#fff);border-color:var(--accent2);">
+        <div class="card-title" style="color:var(--accent2);">Key Takeaways</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>5 components:</strong> KB, Inference Engine, UI, Explanation, Acquisition</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span>Uses <strong>forward/backward chaining</strong> for reasoning</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Applications span healthcare, finance, law, manufacturing</span></li>
+          <li><span class="bull" style="background:var(--accent)"></span><span>Challenges: cost, maintenance, lack of intuition</span></li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Future Evolution</div>
+        <p class="text-sm">Expert systems now combine with <strong>machine learning</strong> and <strong>neural networks</strong> — creating hybrid intelligent systems that both reason and learn.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+          <span class="tag-chip">Neural-Symbolic AI</span><span class="tag-chip">Hybrid Systems</span><span class="tag-chip">Deep Expert AI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">86 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 87 – Section: Knowledge Engineering ═════════ -->
+<div class="slide section-cover" id="s87">
+  <div class="label-strip ls-green"></div>
+  <div class="section-number">Unit 4 · Part IV</div>
+  <h2>Knowledge Engineering<br>&amp; Rule-Based Systems</h2>
+  <div class="section-rule" style="background:var(--accent3);"></div>
+  <div class="section-desc">Logic, inference rules, resolution, and CNF/DNF — the formal machinery powering all AI knowledge engineering.</div>
+  <div class="icon-cluster"><span>📐</span><span>🔬</span><span>⚙️</span></div>
+  <div class="big-num">9</div>
+  <div class="slide-tag">87 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 88 – Logic in KE — CNF & DNF ════════════════ -->
+<div class="slide content-slide" id="s88">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Logic in Knowledge Engineering</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--accent3);flex:0 0 auto;">
+        <div class="hb-label" style="color:var(--accent3);">Core Principle</div>
+        <p>Logic means <strong>reasoning</strong>. Propositional logic infers from given statements; predicate logic extends this to objects, variables, and quantifiers.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Normal Forms</div>
+        <div class="formula" style="border-color:var(--accent3);color:var(--accent3);">CNF — Conjunctive Normal Form</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Compound statements joined by <strong>AND</strong>. Each clause is a disjunction.</p>
+        <div class="formula" style="border-color:var(--accent3);color:var(--accent3);font-size:.85rem;">(P∨Q) ∧ (¬P∨R) ∧ (Q∨R)</div>
+        <div class="formula" style="border-color:var(--accent2);margin-top:12px;">DNF — Disjunctive Normal Form</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid);">Compound statements joined by <strong>OR</strong>. Each clause is a conjunction.</p>
+        <div class="formula" style="border-color:var(--accent2);color:var(--accent2);font-size:.85rem;">(P∧Q) ∨ (¬P∧R) ∨ (Q∧¬R)</div>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 280 300" style="width:100%;max-height:300px;animation:fadeIn .8s .2s ease both;">
+        <rect x="0" y="0" width="280" height="300" rx="10" fill="#fafaf8" stroke="#ddd"/>
+        <text x="140" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".1em">CNF vs DNF</text>
+        <rect x="16" y="34" width="248" height="106" rx="8" fill="#f0fff4" stroke="#1a7a4a" stroke-width="1.5"/>
+        <text x="140" y="58" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a" letter-spacing=".1em">CNF — AND of ORs</text>
+        <text x="140" y="82" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="14" fill="#0d0d0d">(P∨Q) ∧ (¬P∨R)</text>
+        <text x="140" y="102" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#666" font-style="italic">Each clause is a disjunction, joined by AND</text>
+        <text x="140" y="124" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a7a4a">Used in: Resolution, SAT solvers</text>
+        <rect x="114" y="138" width="52" height="22" rx="11" fill="#0d0d0d"/>
+        <text x="140" y="154" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">vs</text>
+        <rect x="16" y="158" width="248" height="106" rx="8" fill="#f0f7ff" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="140" y="182" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b" letter-spacing=".1em">DNF — OR of ANDs</text>
+        <text x="140" y="206" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="14" fill="#0d0d0d">(P∧Q) ∨ (¬P∧R)</text>
+        <text x="140" y="226" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#666" font-style="italic">Each clause is a conjunction, joined by OR</text>
+        <text x="140" y="246" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a3a6b">Used in: Circuit design, truth tables</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">88 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 89 – Inference Rules & Quantified Statements ═ -->
+<div class="slide content-slide" id="s89">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Inference Rules &amp; Quantified Statements</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--accent3);flex:0 0 auto;">
+        <div class="ib-label" style="color:var(--accent3);">Inference Rules</div>
+        <p>Rules that allow one to <strong>derive new statements</strong> from known ones — the building blocks of all logical reasoning.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">Core Rules</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Modus Ponens:</strong> P, P→Q ⊢ Q</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Modus Tollens:</strong> ¬Q, P→Q ⊢ ¬P</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Hyp. Syllogism:</strong> P→Q, Q→R ⊢ P→R</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Disj. Syllogism:</strong> P∨Q, ¬P ⊢ Q</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Resolution:</strong> {P, ¬P∨Q} ⊢ Q</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:10px;">For Quantified Statements (FOL)</div>
+      <table class="styled-table" style="flex:1 1 auto;">
+        <thead><tr><th>Rule</th><th>Form</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Univ. Instantiation</strong></td><td>∀x P(x) ⊢ P(a)</td><td>For any specific a</td></tr>
+          <tr><td><strong>Exist. Instantiation</strong></td><td>∃x P(x) ⊢ P(c)</td><td>For some new c</td></tr>
+          <tr><td><strong>Univ. Generalization</strong></td><td>P(a) ⊢ ∀x P(x)</td><td>Valid for any a</td></tr>
+          <tr><td><strong>Exist. Generalization</strong></td><td>P(a) ⊢ ∃x P(x)</td><td>a is a witness</td></tr>
+          <tr><td><strong>Resolution (FOL)</strong></td><td>{P, ¬P∨Q} ⊢ Q</td><td>Clause combining</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight-box" style="flex:0 0 auto;margin-top:10px;">
+        <div class="hb-label">Modus Ponens — Most Fundamental</div>
+        <p class="text-sm">If <strong>P</strong> is true and <strong>P→Q</strong> is true, then <strong>Q</strong> must be true. The backbone of all forward chaining systems.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">89 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 90 – Resolution Proof — Socrates Example ════ -->
+<div class="slide content-slide" id="s90">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Resolution — Proving Theorems in FOL</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--accent3);flex:0 0 auto;">
+        <div class="ib-label" style="color:var(--accent3);">Resolution Steps</div>
+        <p>A refutation method: to prove P, assume ¬P and derive a contradiction. If contradiction is found, P must be true.</p>
+      </div>
+      <div class="card" style="flex:0 0 auto;">
+        <div class="card-title">Steps to Resolution</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Convert given facts into <strong>FOL</strong></span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Convert FOL into <strong>CNF</strong></span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Negate</strong> the statement to be proved</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Draw the <strong>Resolution Graph</strong></span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Derive <strong>empty clause</strong> → QED</span></li>
+        </ul>
+      </div>
+      <div class="success-box" style="flex:1 1 auto;border-color:var(--accent3);">
+        <div class="sb-label" style="color:var(--accent3);">Rules: FOL → CNF</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Eliminate ↔ then →</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Move ¬ inward (De Morgan's)</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Standardize, Skolemize ∃</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Distribute ∨ over ∧</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:10px;">Worked Example: Socrates is Mortal</div>
+      <div class="flow-steps" style="flex-direction:column;border:none;gap:8px;flex:1 1 auto;">
+        <div class="step-card" style="animation-delay:.05s;">
+          <div class="step-num" style="font-size:1.2rem;">①</div>
+          <div class="step-body"><div class="step-title">Given Premises</div>
+          <p><code>∀x(Man(x)→Mortal(x))</code> and <code>Man(Socrates)</code></p></div>
+        </div>
+        <div class="step-card" style="animation-delay:.15s;">
+          <div class="step-num" style="font-size:1.2rem;">②</div>
+          <div class="step-body"><div class="step-title">Convert to CNF</div>
+          <p><code>{¬Man(x)∨Mortal(x)}</code> and <code>{Man(Socrates)}</code></p></div>
+        </div>
+        <div class="step-card" style="animation-delay:.25s;">
+          <div class="step-num" style="font-size:1.2rem;">③</div>
+          <div class="step-body"><div class="step-title">Negate Conclusion</div>
+          <p>Add <code>{¬Mortal(Socrates)}</code></p></div>
+        </div>
+        <div class="step-card" style="animation-delay:.35s;">
+          <div class="step-num" style="font-size:1.2rem;">④</div>
+          <div class="step-body"><div class="step-title">Resolve</div>
+          <p>Unify Man(Socrates) → get <code>Mortal(Socrates)</code> contradicts ¬Mortal</p></div>
+        </div>
+        <div class="step-card" style="animation-delay:.45s;border-color:var(--accent3);background:linear-gradient(135deg,#f0fff4,#fff);">
+          <div class="step-num" style="font-size:1.2rem;background:linear-gradient(135deg,var(--accent3),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">⑤</div>
+          <div class="step-body"><div class="step-title" style="color:var(--accent3);">Contradiction → QED ✅</div>
+          <p>Empty clause → <strong>Mortal(Socrates) proved</strong></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">90 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 91 – Applications of Rule-Based Systems ═════ -->
+<div class="slide content-slide" id="s91">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Applications of Rule-Based Systems in AI</h2>
+  <div class="slide-rule"></div>
+  <div class="four-col stagger" style="flex:1 1 auto;">
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">🧠</div>
+      <div class="ic-title" style="color:var(--accent2);">Expert Systems</div>
+      <p>Encode domain expertise as IF-THEN rules. Power clinical decision support, industrial diagnostics and more.</p>
+      <div class="formula" style="border-color:var(--accent2);font-size:.75rem;margin-top:auto;">IF symptom → diagnosis</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent);">
+      <div class="ic-icon">🏥</div>
+      <div class="ic-title" style="color:var(--accent);">Medical Diagnosis</div>
+      <p>MYCIN diagnoses bacterial infections and recommends antibiotics — one of history's most impactful AI systems.</p>
+      <div class="formula" style="border-color:var(--accent);color:var(--accent);font-size:.75rem;margin-top:auto;">MYCIN — 69% accuracy vs expert</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--gold);">
+      <div class="ic-icon">💳</div>
+      <div class="ic-title" style="color:var(--gold);">Fraud Detection</div>
+      <p>Banks apply thousands of IF-THEN rules in real time to flag suspicious transactions before they're processed.</p>
+      <div class="formula" style="border-color:var(--gold);color:var(--gold);font-size:.75rem;margin-top:auto;">IF unusual pattern → flag fraud</div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--teal);">
+      <div class="ic-icon">💬</div>
+      <div class="ic-title" style="color:var(--teal);">AI Chatbots</div>
+      <p>Rule-based bots handle predefined queries with 100% consistency — essential for customer support systems.</p>
+      <div class="formula" style="border-color:var(--teal);color:var(--teal);font-size:.75rem;margin-top:auto;">IF intent=greeting → respond</div>
+    </div>
+  </div>
+  <div class="slide-tag">91 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 92 – Knowledge Engineering Summary ══════════ -->
+<div class="slide content-slide" id="s92">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Knowledge Engineering — Summary</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger" style="flex:1 1 auto;">
+    <div class="icon-card" style="border-top:5px solid var(--accent);">
+      <div class="ic-icon">📐</div>
+      <div class="ic-title" style="color:var(--accent);">Logic Foundations</div>
+      <p>PL and FOL provide the formal language for expressing facts, rules, and knowledge in AI systems.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+        <span class="tag-chip" style="font-size:.7rem;">PL</span><span class="tag-chip" style="font-size:.7rem;">FOL</span><span class="tag-chip" style="font-size:.7rem;">HOL</span>
+      </div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">⚙️</div>
+      <div class="ic-title" style="color:var(--accent2);">Inference Mechanisms</div>
+      <p>Modus Ponens, Resolution, Forward &amp; Backward Chaining derive new knowledge from existing facts.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+        <span class="tag-chip" style="font-size:.7rem;">Fwd Chain</span><span class="tag-chip" style="font-size:.7rem;">Bwd Chain</span>
+      </div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent3);">
+      <div class="ic-icon">🏗️</div>
+      <div class="ic-title" style="color:var(--accent3);">Normal Forms</div>
+      <p>CNF (AND of ORs) and DNF (OR of ANDs) — standardized forms enabling systematic rule processing.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+        <span class="tag-chip" style="font-size:.7rem;">CNF</span><span class="tag-chip" style="font-size:.7rem;">DNF</span><span class="tag-chip" style="font-size:.7rem;">Resolution</span>
+      </div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--gold);">
+      <div class="ic-icon">📚</div>
+      <div class="ic-title" style="color:var(--gold);">KR Types</div>
+      <p>Logical, Production Rules, Semantic Networks, Frames — four ways to encode domain knowledge.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+        <span class="tag-chip" style="font-size:.7rem;">Frames</span><span class="tag-chip" style="font-size:.7rem;">Sem. Nets</span>
+      </div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--purple);">
+      <div class="ic-icon">🔬</div>
+      <div class="ic-title" style="color:var(--purple);">ATP</div>
+      <p>DPLL, Term Rewriting, Saturation algorithms — automated proof search for formal verification.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+        <span class="tag-chip" style="font-size:.7rem;">DPLL</span><span class="tag-chip" style="font-size:.7rem;">Saturation</span>
+      </div>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--teal);">
+      <div class="ic-icon">🌐</div>
+      <div class="ic-title" style="color:var(--teal);">Applications</div>
+      <p>Medical, financial, legal, manufacturing — rule-based AI reasoning systems power countless domains.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+        <span class="tag-chip" style="font-size:.7rem;">MYCIN</span><span class="tag-chip" style="font-size:.7rem;">XCON</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">92 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 93 – KR Types Full Comparison ═══════════════ -->
+<div class="slide content-slide" id="s93">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Knowledge Representation — Full Comparison</h2>
+  <div class="slide-rule"></div>
+  <table class="styled-table stagger">
+    <thead><tr><th>Type</th><th>Method</th><th>Strengths</th><th>Limitations</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Logical</strong></td><td>Formal logic (PL, FOL)</td><td>Rigorous, verifiable</td><td>Limited expressiveness</td><td>IF rain → wet ground</td></tr>
+      <tr><td><strong>Production Rules</strong></td><td>IF-THEN pairs</td><td>Transparent, modular</td><td>No self-update</td><td>MYCIN diagnosis</td></tr>
+      <tr><td><strong>Semantic Networks</strong></td><td>Labeled graph</td><td>Intuitive, inheritance</td><td>Ambiguous semantics</td><td>Dog is-a Animal</td></tr>
+      <tr><td><strong>Frame Representation</strong></td><td>Slot-value structures</td><td>Organizes complex objects</td><td>Rigid schema</td><td>Car {color, speed}</td></tr>
+      <tr><td><strong>Bayesian Networks</strong></td><td>DAG + CPTs</td><td>Handles uncertainty</td><td>Exponential scaling</td><td>Alarm/Burglary model</td></tr>
+      <tr><td><strong>MLN</strong></td><td>FOL + weights</td><td>Probabilistic + symbolic</td><td>Scalability issues</td><td>Study→GoodGrades</td></tr>
+    </tbody>
+  </table>
+  <div class="slide-tag">93 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 94 – Inference Mechanisms Comparison ════════ -->
+<div class="slide content-slide" id="s94">
+  <div class="label-strip ls-teal"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--teal)"></span>Inference Mechanisms — Full Comparison</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger" style="flex:1 1 auto;">
+    <div class="icon-card" style="border-top:5px solid var(--teal);">
+      <div class="ic-icon">➡️</div>
+      <div class="ic-title" style="color:var(--teal);">Forward Chaining</div>
+      <p><strong>Data-driven.</strong> Start with facts, apply rules, accumulate new facts until goal is reached.</p>
+      <div class="formula" style="border-color:var(--teal);color:var(--teal);font-size:.78rem;">Facts → Rules → New Facts → Goal</div>
+      <p class="text-xs" style="color:var(--ink-mid);margin-top:8px;"><strong>Best for:</strong> Monitoring, predictive AI, medical screening</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--accent2);">
+      <div class="ic-icon">⬅️</div>
+      <div class="ic-title" style="color:var(--accent2);">Backward Chaining</div>
+      <p><strong>Goal-driven.</strong> Start with hypothesis, work backward to verify if facts support it.</p>
+      <div class="formula" style="font-size:.78rem;">Goal → Check Rules → Verify Facts</div>
+      <p class="text-xs" style="color:var(--ink-mid);margin-top:8px;"><strong>Best for:</strong> Diagnostic systems, planning, legal reasoning</p>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--purple);">
+      <div class="ic-icon">🔄</div>
+      <div class="ic-title" style="color:var(--purple);">Resolution</div>
+      <p><strong>Refutation-based.</strong> Assume negation of goal, derive a contradiction to prove original.</p>
+      <div class="formula" style="border-color:var(--purple);color:var(--purple);font-size:.78rem;">¬Goal + CNF → Contradiction → QED</div>
+      <p class="text-xs" style="color:var(--ink-mid);margin-top:8px;"><strong>Best for:</strong> Theorem proving, formal verification, SAT</p>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:14px;flex:0 0 auto;animation:fadeUp .5s .4s ease both;">
+    <div class="ib-label">Choosing the Right Method</div>
+    <p class="text-sm"><strong>Forward:</strong> Have data, discover all conclusions. &nbsp;|&nbsp; <strong>Backward:</strong> Have hypothesis, find supporting evidence. &nbsp;|&nbsp; <strong>Resolution:</strong> Formal mathematical proof via contradiction.</p>
+  </div>
+  <div class="slide-tag">94 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 95 – The Big Picture: Logic, KR, AI ═════════ -->
+<div class="slide content-slide" id="s95">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>The Big Picture — Logic, KR &amp; AI</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="flex:0 0 auto;">
+        <div class="ib-label">How It All Connects</div>
+        <p>Logic provides the language. Knowledge Representation provides the structure. Inference provides the mechanism. Together they power all AI reasoning systems.</p>
+      </div>
+      <div class="card" style="flex:1 1 auto;">
+        <div class="card-title">The AI Reasoning Stack</div>
+        <ul class="bullet-list" style="flex:0 0 auto;">
+          <li><span class="bull" style="background:var(--accent)"></span><span><strong>PL/FOL</strong> — Formal language for expressing knowledge</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Knowledge Base</strong> — Repository of facts and rules</span></li>
+          <li><span class="bull" style="background:var(--teal)"></span><span><strong>Inference Engine</strong> — Applies rules to derive new knowledge</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Expert System</strong> — Complete domain reasoning system</span></li>
+          <li><span class="bull" style="background:var(--purple)"></span><span><strong>ATP/MLN</strong> — Advanced formal and probabilistic reasoning</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>AI Application</strong> — Medical, legal, financial, robotic decisions</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 270 330" style="width:100%;max-height:330px;animation:fadeIn .9s .2s ease both;">
+        <rect x="30" y="14" width="210" height="42" rx="6" fill="#c0392b" opacity=".88"/>
+        <text x="135" y="33" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">FORMAL LOGIC (PL/FOL)</text>
+        <text x="135" y="49" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#fcc" font-style="italic">Language of Knowledge</text>
+        <rect x="18" y="66" width="234" height="42" rx="6" fill="#b8860b" opacity=".88"/>
+        <text x="135" y="85" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">KNOWLEDGE BASE</text>
+        <text x="135" y="101" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#fec" font-style="italic">Facts, Rules &amp; Structures</text>
+        <rect x="10" y="118" width="250" height="42" rx="6" fill="#0d7a8a" opacity=".88"/>
+        <text x="135" y="137" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">INFERENCE ENGINE</text>
+        <text x="135" y="153" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#cef" font-style="italic">Fwd / Bwd Chaining · Resolution</text>
+        <rect x="4" y="170" width="262" height="42" rx="6" fill="#1a3a6b" opacity=".92"/>
+        <text x="135" y="189" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">EXPERT SYSTEM</text>
+        <text x="135" y="205" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#aac" font-style="italic">Domain-Specific Reasoning</text>
+        <rect x="0" y="222" width="270" height="42" rx="6" fill="#6b2fa0" opacity=".88"/>
+        <text x="135" y="241" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">ATP / MLN / PGM</text>
+        <text x="135" y="257" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#dcc" font-style="italic">Advanced Formal Reasoning</text>
+        <rect x="0" y="274" width="270" height="46" rx="8" fill="#0d0d0d"/>
+        <text x="135" y="294" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">AI APPLICATIONS</text>
+        <text x="135" y="310" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#aaa" font-style="italic">Medical · Legal · Finance · Robotics</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">95 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 96 – Units 3-4 Complete Review ══════════════ -->
+<div class="slide content-slide" id="s96">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Units 3–4 Complete Review</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:10px;">Unit 3 — Knowledge Representation</div>
+      <ul class="bullet-list" style="flex:0 0 auto;">
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Prop. Logic:</strong> T/F statements, connectives ∧∨¬→↔</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>FOL:</strong> Objects, predicates, quantifiers ∀∃</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>Bayesian Networks:</strong> DAG + CPTs for probabilistic reasoning</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>MLNs:</strong> FOL + weights for soft/uncertain reasoning</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Knowledge Graphs:</strong> Entities + typed relationships</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>KR Types:</strong> Logical, Production, Semantic, Frame</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:10px;">Unit 4 — Reasoning Systems</div>
+      <ul class="bullet-list" style="flex:0 0 auto;">
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>ATP:</strong> DPLL, Term Rewriting, Saturation algorithms</span></li>
+        <li><span class="bull" style="background:var(--teal)"></span><span><strong>Rule-Based:</strong> KB + Inference Engine + Working Memory</span></li>
+        <li><span class="bull" style="background:var(--teal)"></span><span><strong>Forward Chaining:</strong> Data-driven, predictive</span></li>
+        <li><span class="bull" style="background:var(--teal)"></span><span><strong>Backward Chaining:</strong> Goal-driven, diagnostic</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Expert Systems:</strong> MYCIN, DENDRAL, XCON</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Resolution:</strong> CNF → Negate → Contradiction → QED</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="fact-strip" style="margin-top:14px;">
+    <div class="fact-item"><div class="fact-val" style="color:var(--accent);">2</div><div class="fact-label">Units Covered</div></div>
+    <div class="fact-item"><div class="fact-val" style="color:var(--accent2);">6+</div><div class="fact-label">KR Approaches</div></div>
+    <div class="fact-item"><div class="fact-val" style="color:var(--accent3);">3</div><div class="fact-label">Inference Methods</div></div>
+    <div class="fact-item"><div class="fact-val" style="color:var(--gold);">5+</div><div class="fact-label">Expert Systems</div></div>
+    <div class="fact-item"><div class="fact-val" style="color:var(--teal);">∞</div><div class="fact-label">AI Applications</div></div>
+  </div>
+  <div class="slide-tag">96 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 97 – Key Algorithms Quick Reference ═════════ -->
+<div class="slide content-slide" id="s97">
+  <div class="label-strip ls-purple"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--purple)"></span>Key Algorithms &amp; Techniques — Quick Reference</h2>
+  <div class="slide-rule"></div>
+  <table class="styled-table stagger">
+    <thead><tr><th>Algorithm / Method</th><th>Category</th><th>Input</th><th>Output</th><th>Application</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Truth Tables</strong></td><td>Prop. Logic</td><td>Compound formula</td><td>T/F per assignment</td><td>Tautology checking</td></tr>
+      <tr><td><strong>Resolution</strong></td><td>FOL Theorem Proving</td><td>CNF clauses</td><td>Proof or contradiction</td><td>PROLOG, ATP</td></tr>
+      <tr><td><strong>DPLL</strong></td><td>SAT Solving</td><td>CNF formula</td><td>SAT / UNSAT</td><td>Hardware verification</td></tr>
+      <tr><td><strong>Forward Chaining</strong></td><td>Rule-Based Inference</td><td>Known facts</td><td>New facts / conclusion</td><td>Medical screening</td></tr>
+      <tr><td><strong>Backward Chaining</strong></td><td>Rule-Based Inference</td><td>Goal hypothesis</td><td>Proof / Refutation</td><td>Diagnostic systems</td></tr>
+      <tr><td><strong>Variable Elimination</strong></td><td>Bayesian Network</td><td>Query + Evidence</td><td>Posterior probability</td><td>Probabilistic AI</td></tr>
+      <tr><td><strong>Gibbs Sampling</strong></td><td>MLN Inference</td><td>MLN + observations</td><td>Marginal probabilities</td><td>Relational AI</td></tr>
+    </tbody>
+  </table>
+  <div class="slide-tag">97 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 98 – Key Formulas & Definitions ═════════════ -->
+<div class="slide content-slide" id="s98">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Key Formulas &amp; Definitions — Quick Reference</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:10px;">Core Formulas</div>
+      <div class="formula">Bayes: P(H|E) = P(E|H)·P(H) / P(E)</div>
+      <div class="formula">BN Joint: P(X₁…Xₙ) = ∏ P(Xᵢ | Parents(Xᵢ))</div>
+      <div class="formula">MLN: P(x) ∝ exp(Σᵢ wᵢ · nᵢ(x))</div>
+      <div class="formula">Resolution: {P, ¬P∨Q} ⊢ Q</div>
+      <div class="formula">Modus Ponens: P, (P→Q) ⊢ Q</div>
+      <div class="formula">De Morgan: ¬(P∨Q) ≡ ¬P∧¬Q</div>
+      <div class="formula">CNF: (L₁∨…∨Lₖ) ∧ (M₁∨…∨Mⱼ) ∧ …</div>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:10px;">Key Definitions</div>
+      <ul class="bullet-list" style="flex:0 0 auto;">
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Tautology:</strong> Always true — e.g., P∨¬P</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Contradiction:</strong> Always false — e.g., P∧¬P</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>Satisfiable:</strong> True under at least one interpretation</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Valid:</strong> True under all interpretations</span></li>
+        <li><span class="bull" style="background:var(--teal)"></span><span><strong>Axiom:</strong> Self-evident truth accepted without proof</span></li>
+        <li><span class="bull" style="background:var(--purple)"></span><span><strong>Skolemization:</strong> Replace ∃ with constants/functions in CNF</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>CPT:</strong> Conditional Probability Table — used in BNs</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>DAG:</strong> Directed Acyclic Graph — structure of BNs</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-tag">98 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 99 – Study Focus & Exam Tips ════════════════ -->
+<div class="slide content-slide" id="s99">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>COMP 564 — Study Focus &amp; Key Topics</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger" style="flex:1 1 auto;">
+    <div class="icon-card" style="border-top:5px solid var(--accent);">
+      <div class="ic-icon">📐</div>
+      <div class="ic-title" style="color:var(--accent);">Logic &amp; Reasoning</div>
+      <ul class="bullet-list" style="flex:0 0 auto;margin-top:8px;">
+        <li><span class="bull" style="background:var(--accent)"></span><span>PL vs FOL — key differences</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span>Connectives and truth tables</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span>Tautologies and contradictions</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span>CNF/DNF conversion steps</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span>Resolution proof procedure</span></li>
+      </ul>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--gold);">
+      <div class="ic-icon">🕸️</div>
+      <div class="ic-title" style="color:var(--gold);">Probabilistic Reasoning</div>
+      <ul class="bullet-list" style="flex:0 0 auto;margin-top:8px;">
+        <li><span class="bull" style="background:var(--gold)"></span><span>Bayes' theorem applications</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span>Bayesian Network structure</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span>CPT computation from BNs</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span>Conditional independence</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span>MLN formula P(x) ∝ exp(Σwᵢnᵢ)</span></li>
+      </ul>
+    </div>
+    <div class="icon-card" style="border-top:5px solid var(--teal);">
+      <div class="ic-icon">🤖</div>
+      <div class="ic-title" style="color:var(--teal);">Inference Systems</div>
+      <ul class="bullet-list" style="flex:0 0 auto;margin-top:8px;">
+        <li><span class="bull" style="background:var(--teal)"></span><span>Forward vs Backward Chaining</span></li>
+        <li><span class="bull" style="background:var(--teal)"></span><span>Conflict resolution strategies</span></li>
+        <li><span class="bull" style="background:var(--teal)"></span><span>Components of expert systems</span></li>
+        <li><span class="bull" style="background:var(--teal)"></span><span>4 KR types — differences</span></li>
+        <li><span class="bull" style="background:var(--teal)"></span><span>ATP techniques (DPLL, SAT)</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-tag">99 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 100 – Final Summary ════════════════════════ -->
+<div class="slide content-slide" id="s100">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>COMP 564 — Slides 51–150 Summary</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="big-quote">
+        <p>From Knowledge Graphs to Expert Systems, from Resolution Proofs to MLN inference — AI reasoning systems combine the rigor of formal logic with the flexibility of probabilistic modeling to tackle real-world complexity.</p>
+        <div class="bq-source">— COMP 564 · Units 3–5</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="flex:0 0 auto;background:linear-gradient(135deg,#f0f7ff,#fff);border-color:var(--accent2);">
+        <div class="card-title" style="color:var(--accent2);">Topics Covered — Slides 51–150</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <span class="tag-chip" style="border-color:var(--accent2);color:var(--accent2);">Knowledge Graphs</span>
+          <span class="tag-chip" style="border-color:var(--gold);color:var(--gold);">KR Approaches</span>
+          <span class="tag-chip" style="border-color:var(--purple);color:var(--purple);">Theorem Proving</span>
+          <span class="tag-chip" style="border-color:var(--teal);color:var(--teal);">Rule-Based Systems</span>
+          <span class="tag-chip" style="border-color:var(--accent3);color:var(--accent3);">Expert Systems</span>
+          <span class="tag-chip" style="border-color:var(--accent);color:var(--accent);">Resolution &amp; CNF</span>
+          <span class="tag-chip">Inference Rules</span>
+          <span class="tag-chip">Commonsense AI</span>
+        </div>
+      </div>
+      <div class="fact-strip" style="flex:0 0 auto;margin-top:12px;">
+        <div class="fact-item"><div class="fact-val" style="color:var(--accent);">100</div><div class="fact-label">New Slides</div></div>
+        <div class="fact-item"><div class="fact-val" style="color:var(--accent2);">5</div><div class="fact-label">Major Sections</div></div>
+        <div class="fact-item"><div class="fact-val" style="color:var(--accent3);">∞</div><div class="fact-label">Applications</div></div>
+      </div>
+      <div class="info-box" style="flex:1 1 auto;border-color:var(--accent2);margin-top:10px;">
+        <div class="ib-label">Next Up — Slides 151–250</div>
+        <p class="text-sm">Fuzzy Logic, Uncertainty Reasoning, Neural-Symbolic AI, and Advanced Knowledge Representation techniques.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">100 / 100</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+</div><!-- end partial deck -->
+
+<!-- ══ Navigation (placeholder – will be replaced in complete file) ══ -->
+<div class="nav">
+  <button onclick="go(-1)">← Prev</button>
+  <span id="slide-counter">1 / 100</span>
+  <button onclick="go(1)">Next →</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let cur = 0;
+function show(n) {
+  slides[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(slides.length - 1, n));
+  slides[cur].classList.add('active');
+  document.getElementById('slide-counter').textContent = `${cur+51} / 150`;
+  document.getElementById('pbar').style.width = `${((cur+51)/150)*100}%`;
+  const el = slides[cur]; el.style.animation='none'; el.offsetHeight; el.style.animation='';
+}
+function go(dir) { show(cur + dir); }
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowRight'||e.key==='ArrowDown') go(1);
+  if (e.key==='ArrowLeft'||e.key==='ArrowUp') go(-1);
+});
+let tx=0;
+document.addEventListener('touchstart', e => { tx=e.touches[0].clientX; });
+document.addEventListener('touchend', e => { const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50) go(dx<0?1:-1); });
+show(0);
+</script>
+</body>
+</html>

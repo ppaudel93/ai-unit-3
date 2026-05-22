@@ -1,0 +1,2652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMP 564 – Knowledge Representation & Reasoning</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --ink-soft: #2a2a2a;
+    --ink-mid: #444;
+    --accent: #c0392b;
+    --accent2: #1a3a6b;
+    --accent3: #1a7a4a;
+    --gold: #b8860b;
+    --bg: #ffffff;
+    --paper: #fafaf8;
+    --rule: #ddd;
+    --code-bg: #f4f1ee;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #e8e8e4;
+    font-family: 'Source Serif 4', Georgia, serif;
+    color: var(--ink);
+  }
+
+  /* ─── Slide Shell ───────────────────────────────────── */
+  .deck { width: 100%; }
+
+  .slide {
+    display: none;
+    width: 100vw; height: 100vh;
+    background: var(--bg);
+    overflow: hidden;
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .slide.active { display: flex; }
+
+  /* ─── Navigation ────────────────────────────────────── */
+  .nav {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; align-items: center;
+    background: rgba(255,255,255,0.95); border: 1px solid var(--rule);
+    border-radius: 40px; padding: 8px 20px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    z-index: 1000; backdrop-filter: blur(8px);
+  }
+  .nav button {
+    background: none; border: none; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--ink); padding: 4px 10px;
+    border-radius: 20px; transition: background .2s, color .2s;
+  }
+  .nav button:hover { background: var(--ink); color: #fff; }
+  #slide-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--ink-mid);
+    min-width: 64px; text-align: center;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: var(--accent); transition: width .3s;
+    z-index: 1001;
+  }
+
+  /* ─── Slide tag ─────────────────────────────────────── */
+  .slide-tag {
+    position: absolute; top: 22px; right: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: #aaa; letter-spacing: .08em;
+  }
+
+  /* ─── COVER SLIDE ───────────────────────────────────── */
+  .cover {
+    background: var(--bg);
+    justify-content: center; align-items: center; text-align: center;
+    padding: 60px;
+  }
+  .cover .cover-rule {
+    width: 60px; height: 4px; background: var(--accent); margin: 0 auto 32px;
+    animation: expandW 1s ease forwards;
+  }
+  @keyframes expandW { from { width: 0; } to { width: 60px; } }
+
+  .cover h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 900; line-height: 1.15;
+    color: var(--ink); margin-bottom: 16px;
+    animation: fadeUp .8s ease both;
+  }
+  .cover .subtitle {
+    font-size: clamp(.95rem, 1.5vw, 1.2rem);
+    color: var(--ink-mid); font-style: italic;
+    animation: fadeUp .8s .2s ease both;
+  }
+  .cover .unit-badge {
+    display: inline-block; margin-top: 28px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    letter-spacing: .12em; text-transform: uppercase;
+    border: 1.5px solid var(--ink); padding: 6px 18px; border-radius: 30px;
+    animation: fadeUp .8s .4s ease both;
+  }
+  .cover .deco-grid {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(192,57,43,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(192,57,43,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .cover .corner-mark {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #bbb;
+    letter-spacing: .1em; text-transform: uppercase;
+    animation: fadeIn 1s 1s both;
+  }
+
+  /* ─── SECTION TITLE SLIDE ───────────────────────────── */
+  .section-cover {
+    text-align: center; padding: 60px;
+    background: var(--bg);
+    justify-content: center;
+    align-items: center;
+  }
+  .section-cover .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 24px;
+    animation: fadeIn .6s ease both;
+  }
+  .section-cover h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4.5vw, 3.8rem);
+    font-weight: 900; color: var(--ink); line-height: 1.2;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .section-cover .section-rule {
+    width: 80px; height: 3px; background: var(--accent2);
+    margin: 28px auto; animation: expandW .8s .3s ease both;
+  }
+  .section-cover .section-desc {
+    font-size: 1.05rem; color: var(--ink-mid); max-width: 520px; line-height: 1.7;
+    animation: fadeUp .7s .3s ease both;
+  }
+  .section-cover .big-num {
+    position: absolute; font-family: 'Playfair Display', serif;
+    font-size: 20vw; font-weight: 900; color: rgba(0,0,0,.025);
+    line-height: 1; right: -2vw; bottom: -2vw; pointer-events: none;
+  }
+
+  /* ─── CONTENT SLIDE ─────────────────────────────────── */
+  .content-slide {
+    padding: 40px 64px 52px;
+    justify-content: flex-start; align-items: flex-start;
+    text-align: left;
+    flex-direction: column;
+  }
+  .content-slide .slide-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 700;
+    color: var(--ink); margin-bottom: 8px;
+    animation: fadeDown .5s ease both;
+    flex-shrink: 0;
+  }
+  .slide-rule {
+    width: 100%; height: 1.5px; background: var(--rule);
+    margin-bottom: 24px; animation: expandW .6s .1s ease both;
+    flex-shrink: 0;
+  }
+  .content-slide .slide-heading .accent-dot {
+    display: inline-block; width: 8px; height: 8px;
+    background: var(--accent); border-radius: 50%; margin-right: 10px;
+    vertical-align: middle;
+  }
+
+  /* Make two-col, three-col, bullet-list, app-grid, table, etc. grow to fill remaining space */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; flex: 1 1 auto; align-content: stretch; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; width: 100%; flex: 1 1 auto; align-content: stretch; }
+
+  /* Ensure direct children of content-slide that are the main body grow */
+  .content-slide > .two-col,
+  .content-slide > .three-col,
+  .content-slide > .app-grid,
+  .content-slide > .bullet-list,
+  .content-slide > .compare-bar,
+  .content-slide > .weight-visual,
+  .content-slide > .prob-block,
+  .content-slide > .connective-grid,
+  .content-slide > .diagram-container,
+  .content-slide > .highlight-box,
+  .content-slide > .info-box,
+  .content-slide > .stagger,
+  .content-slide > table {
+    flex: 1 1 auto;
+  }
+
+  /* Each column inside two-col/three-col should also be a flex column that stretches */
+  .two-col > div, .three-col > div {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+  /* Cards, bullet lists, info boxes inside columns should grow to fill */
+  .two-col > div > .card:last-child,
+  .two-col > div > .info-box:last-child,
+  .two-col > div > .highlight-box:last-child,
+  .two-col > div > ul:last-child,
+  .two-col > div > .diagram-container:last-child {
+    flex: 1 1 auto;
+  }
+  .three-col > div > .card {
+    flex: 1 1 auto;
+  }
+  /* Remove mt-2 gap since column gap handles spacing */
+  .two-col > div > .mt-2 { margin-top: 0; }
+  .three-col > div > .mt-2 { margin-top: 0; }
+
+  /* diagram-container inside two-col should fill height */
+  .two-col > .diagram-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+  }
+  .two-col > .diagram-container svg,
+  .two-col > .diagram-container > svg {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+
+  /* App grid and compare-bar grow */
+  .app-grid { flex: 1 1 auto; align-content: stretch; }
+  .app-card { flex: 1 1 auto; }
+  .compare-bar { flex: 1 1 auto; }
+  .cb-side { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; }
+
+  /* bullet-list grows */
+  .bullet-list { flex: 1 1 auto; }
+
+  /* Cards */
+  .card {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 20px 22px;
+    animation: fadeUp .5s ease both;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.08); transform: translateY(-2px); }
+  .card .card-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: .1em;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  .card p, .card li {
+    font-size: .88rem; line-height: 1.65; color: var(--ink-soft);
+  }
+  .card ul { padding-left: 16px; }
+
+  /* Bullet list */
+  .bullet-list {
+    list-style: none; width: 100%;
+  }
+  .bullet-list li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: clamp(.85rem, 1.1vw, 1rem); line-height: 1.65;
+    color: var(--ink-soft); padding: 7px 0;
+    border-bottom: 1px solid rgba(0,0,0,.05);
+    animation: fadeUp .4s ease both;
+  }
+  .bullet-list li:last-child { border-bottom: none; }
+  .bullet-list li .bull {
+    flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); margin-top: 8px;
+  }
+
+  /* Formula block */
+  .formula {
+    background: var(--code-bg); border-left: 3px solid var(--accent2);
+    border-radius: 6px; padding: 14px 20px; margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(.8rem, 1vw, .95rem); color: var(--accent2);
+    animation: fadeIn .5s ease both;
+  }
+
+  /* Table */
+  .styled-table {
+    width: 100%; border-collapse: collapse; font-size: .88rem;
+    animation: fadeUp .5s ease both;
+  }
+  /* When table is direct child of content-slide, make it grow */
+  .content-slide > .styled-table {
+    flex: 1 1 auto;
+    height: 100%;
+  }
+  .styled-table th {
+    background: var(--ink); color: #fff;
+    font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+    text-transform: uppercase; letter-spacing: .08em;
+    padding: 10px 14px; text-align: left;
+  }
+  .styled-table td {
+    padding: 9px 14px; border-bottom: 1px solid var(--rule);
+    color: var(--ink-soft); line-height: 1.55;
+  }
+  .styled-table tr:nth-child(even) td { background: var(--paper); }
+  .styled-table tr:hover td { background: #f0ece8; }
+
+  /* Truth table */
+  .truth-table {
+    font-family: 'JetBrains Mono', monospace; font-size: .9rem;
+  }
+  .truth-table th { background: var(--accent2); }
+  .truth-table .T { color: var(--accent3); font-weight: 600; }
+  .truth-table .F { color: var(--accent); font-weight: 600; }
+
+  /* Tag chips */
+  .tag-chip {
+    display: inline-block; padding: 4px 12px;
+    border-radius: 20px; font-size: .78rem;
+    font-family: 'JetBrains Mono', monospace;
+    margin: 3px; border: 1.5px solid var(--ink);
+    color: var(--ink); font-weight: 600;
+    animation: fadeIn .4s ease both;
+    transition: background .2s, color .2s;
+  }
+  .tag-chip:hover { background: var(--ink); color: #fff; }
+
+  /* Highlight box */
+  .highlight-box {
+    background: linear-gradient(135deg, #fff8f8, #fff);
+    border: 1.5px solid var(--accent);
+    border-radius: 8px; padding: 16px 20px; margin: 12px 0;
+    animation: fadeUp .5s ease both;
+  }
+  .highlight-box .hb-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: .12em;
+    color: var(--accent); margin-bottom: 6px;
+  }
+  .highlight-box p { font-size: .9rem; color: var(--ink-soft); line-height: 1.6; }
+
+  /* Info box */
+  .info-box {
+    background: linear-gradient(135deg, #f4f7ff, #fff);
+    border: 1.5px solid var(--accent2);
+    border-radius: 8px; padding: 16px 20px;
+    animation: fadeUp .5s ease both;
+  }
+  .info-box .ib-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: .12em;
+    color: var(--accent2); margin-bottom: 6px;
+  }
+
+  /* ─── Diagrams & Visuals ─────────────────────────────── */
+  .diagram-container {
+    width: 100%; display: flex; justify-content: center;
+    margin: 12px 0; animation: fadeIn .7s ease both;
+  }
+
+  /* Connective table */
+  .connective-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    width: 100%; margin-top: 16px;
+  }
+  .conn-item {
+    text-align: center; background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 14px 8px;
+    animation: fadeUp .4s ease both;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .conn-item:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+  .conn-item .sym {
+    font-family: 'Playfair Display', serif; font-size: 1.8rem;
+    color: var(--accent2); display: block; margin-bottom: 4px;
+  }
+  .conn-item .name {
+    font-family: 'JetBrains Mono', monospace; font-size: .7rem;
+    text-transform: uppercase; color: var(--ink-mid); letter-spacing: .08em;
+  }
+
+  /* Bayesian node */
+  .bn-diagram svg { animation: fadeIn .8s ease both; }
+
+  /* Timeline */
+  .timeline { list-style: none; position: relative; padding-left: 24px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+  }
+  .timeline li {
+    position: relative; padding: 4px 0 12px 20px;
+    font-size: .9rem; color: var(--ink-soft); line-height: 1.6;
+    animation: fadeUp .4s ease both;
+  }
+  .timeline li::before {
+    content: ''; position: absolute; left: -5px; top: 8px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .timeline li strong { color: var(--ink); font-weight: 600; }
+
+  /* Application grid */
+  .app-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    width: 100%;
+  }
+  .content-slide > .app-grid {
+    flex: 1 1 auto;
+    align-content: stretch;
+  }
+  .content-slide > .app-grid .app-card {
+    min-height: 0;
+  }
+  .app-card {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 14px;
+    text-align: center;
+    animation: fadeUp .4s ease both;
+    transition: all .2s;
+  }
+  .app-card:hover { background: var(--ink); color: #fff; transform: translateY(-3px); }
+  .app-card:hover .app-icon { filter: invert(1); }
+  .app-card:hover .app-label { color: #fff; }
+  .app-icon { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+  .app-label { font-family: 'JetBrains Mono', monospace; font-size: .72rem;
+    text-transform: uppercase; letter-spacing: .07em; color: var(--ink-mid); }
+
+  /* Comparison bar */
+  .compare-bar {
+    display: flex; width: 100%; gap: 0;
+    border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--rule);
+    margin: 12px 0; animation: fadeIn .6s ease both;
+  }
+  .content-slide > .compare-bar {
+    margin: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .cb-side {
+    flex: 1; padding: 18px 20px;
+  }
+  .cb-side:first-child { border-right: 1px solid var(--rule); }
+  .cb-side .cb-head {
+    font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+    text-transform: uppercase; letter-spacing: .1em;
+    font-weight: 600; margin-bottom: 10px;
+  }
+  .cb-side ul { list-style: none; }
+  .cb-side ul li {
+    font-size: .85rem; color: var(--ink-soft); padding: 3px 0;
+    display: flex; gap: 8px; align-items: flex-start; line-height: 1.5;
+  }
+  .cb-side ul li::before { content: '→'; color: var(--accent2); flex-shrink: 0; }
+
+  /* Bayesian network SVG */
+  .bayes-svg { width: 100%; max-height: 260px; }
+
+  /* Probability formula */
+  .prob-block {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .prob-item {
+    background: var(--code-bg); border-radius: 6px;
+    padding: 10px 16px; flex: 1; min-width: 140px;
+    font-family: 'JetBrains Mono', monospace; font-size: .88rem;
+    color: var(--accent2); border: 1px solid #ddd;
+    animation: fadeUp .4s ease both;
+  }
+  .prob-item .plabel {
+    font-size: .68rem; color: var(--ink-mid); margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: .1em;
+  }
+
+  /* MLN weight table */
+  .weight-visual {
+    display: flex; flex-direction: column; gap: 8px;
+    width: 100%;
+  }
+  .weight-row {
+    display: flex; align-items: center; gap: 12px;
+    animation: fadeUp .4s ease both;
+  }
+  .weight-label {
+    flex: 1; font-size: .85rem; color: var(--ink-soft);
+    font-style: italic;
+  }
+  .weight-bar-wrap { flex: 2; background: var(--rule); border-radius: 20px; height: 10px; overflow: hidden; }
+  .weight-bar { height: 100%; border-radius: 20px; background: var(--accent2);
+    animation: growBar 1s ease both; }
+  @keyframes growBar { from { width: 0; } to { width: var(--w); } }
+  .weight-val {
+    font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+    color: var(--ink-mid); width: 36px; text-align: right;
+  }
+
+  /* Knowledge graph SVG */
+  .kg-node { fill: var(--paper); stroke: var(--accent2); stroke-width: 1.5; }
+  .kg-node-center { fill: var(--accent2); }
+  .kg-text { font-size: 11px; font-family: 'JetBrains Mono', monospace; fill: var(--ink); }
+  .kg-edge { stroke: var(--rule); stroke-width: 1.5; }
+  .kg-edge-label { font-size: 9px; fill: var(--ink-mid); font-family: 'JetBrains Mono', monospace; }
+
+  /* ─── Animations ─────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  /* Stagger children */
+  .stagger > *:nth-child(1) { animation-delay: .05s; }
+  .stagger > *:nth-child(2) { animation-delay: .15s; }
+  .stagger > *:nth-child(3) { animation-delay: .25s; }
+  .stagger > *:nth-child(4) { animation-delay: .35s; }
+  .stagger > *:nth-child(5) { animation-delay: .45s; }
+  .stagger > *:nth-child(6) { animation-delay: .55s; }
+  .stagger > *:nth-child(7) { animation-delay: .65s; }
+  .stagger > *:nth-child(8) { animation-delay: .75s; }
+
+  /* .stagger as direct child of content-slide fills remaining space */
+  .content-slide > .stagger {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1 1 auto;
+    width: 100%;
+  }
+  .content-slide > .stagger > * { flex-shrink: 0; }
+  .content-slide > .stagger > *:last-child { flex: 1 1 auto; }
+
+  /* ─── Slide Label Strip ──────────────────────────────── */
+  .label-strip {
+    position: absolute; top: 0; left: 0; right: 0; height: 5px;
+  }
+  .ls-red { background: var(--accent); }
+  .ls-blue { background: var(--accent2); }
+  .ls-green { background: var(--accent3); }
+  .ls-gold { background: var(--gold); }
+
+  /* ─── Responsive ─────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .content-slide { padding: 30px 24px 80px; }
+    .two-col { grid-template-columns: 1fr; gap: 16px; flex: 0 0 auto; }
+    .three-col { grid-template-columns: 1fr; gap: 12px; flex: 0 0 auto; }
+    .connective-grid { grid-template-columns: repeat(3, 1fr); }
+    .app-grid { grid-template-columns: repeat(2, 1fr); flex: 0 0 auto; }
+    .two-col > div, .three-col > div { gap: 8px; }
+  }
+
+  /* small text helpers */
+  .text-sm { font-size: .85rem; }
+  .text-xs { font-size: .78rem; }
+  .mt-1 { margin-top: 8px; }
+  .mt-2 { margin-top: 16px; }
+  .mb-1 { margin-bottom: 8px; }
+  strong { color: var(--ink); font-weight: 600; }
+  em { color: var(--accent2); font-style: italic; }
+
+  /* Ensure top-level highlight/info boxes before a stagger or two-col don't consume too much space */
+  .content-slide > .highlight-box:not(:last-child),
+  .content-slide > .info-box:not(:last-child) {
+    flex: 0 0 auto;
+  }
+
+  /* ─── Slide Footer ──────────────────────────────────── */
+  .slide-footer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: #999;
+    letter-spacing: .06em;
+    border-top: 1px solid var(--rule);
+    background: rgba(255,255,255,0.85);
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="pbar"></div>
+
+<div class="deck" id="deck">
+
+<!-- ══ SLIDE 1 – Cover ══════════════════════════════════ -->
+<div class="slide cover active" id="s1">
+  <div class="deco-grid"></div>
+  <div class="cover-rule"></div>
+  <h1>Knowledge Representation<br>&amp; Reasoning</h1>
+  <div class="subtitle">Fundamentals of Expert Systems and Fuzzy Logic</div>
+  <div class="unit-badge">COMP 564 · Units 3–5</div>
+  <div class="corner-mark">Slide 1 of 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 2 – Section: Propositional Logic ═══════════ -->
+<div class="slide section-cover" id="s2">
+  <div class="label-strip ls-red"></div>
+  <div class="section-number">Unit 3 · Part I</div>
+  <h2>Propositional Logic<br>&amp; First-Order Logic</h2>
+  <div class="section-rule"></div>
+  <div class="section-desc">A systematic exploration of formal reasoning systems that underpin artificial intelligence.</div>
+  <div class="big-num">1</div>
+  <div class="slide-tag">02 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 3 – Introduction to Logic ══════════════════ -->
+<div class="slide content-slide" id="s3">
+  <div class="label-strip ls-red"></div>
+  <h2 class="slide-heading"><span class="accent-dot"></span>Introduction to Logic</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card">
+        <div class="card-title">What is Logic?</div>
+        <p>A <strong>systematic method of reasoning</strong> used to deduce valid conclusions. It forms the foundation for mathematics, computer science, and artificial intelligence.</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Why Study Logic?</div>
+        <ul>
+          <li>Foundation for formal reasoning</li>
+          <li>Essential for designing algorithms &amp; AI systems</li>
+          <li>Underpins database design and query optimization</li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container" style="align-items:flex-start; flex-direction:column; gap:12px;">
+      <svg viewBox="0 0 320 240" width="320" height="240" style="animation: fadeIn .8s .2s ease both;">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#1a3a6b"/>
+          </marker>
+        </defs>
+        <!-- Central box -->
+        <rect x="110" y="90" width="100" height="50" rx="8" fill="#1a3a6b" opacity=".9"/>
+        <text x="160" y="120" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#fff">LOGIC</text>
+        <!-- Branches -->
+        <rect x="10" y="10" width="90" height="36" rx="6" fill="#fafaf8" stroke="#ddd"/>
+        <text x="55" y="33" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#2a2a2a">Propositional</text>
+        <line x1="100" y1="28" x2="115" y2="100" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <rect x="220" y="10" width="90" height="36" rx="6" fill="#fafaf8" stroke="#ddd"/>
+        <text x="265" y="33" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#2a2a2a">First-Order</text>
+        <line x1="220" y1="28" x2="205" y2="100" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <rect x="10" y="175" width="90" height="36" rx="6" fill="#fafaf8" stroke="#ddd"/>
+        <text x="55" y="198" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#2a2a2a">Mathematics</text>
+        <line x1="110" y1="140" x2="95" y2="175" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <rect x="220" y="175" width="90" height="36" rx="6" fill="#fafaf8" stroke="#ddd"/>
+        <text x="265" y="198" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#2a2a2a">AI Systems</text>
+        <line x1="210" y1="140" x2="225" y2="175" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <rect x="115" y="185" width="90" height="36" rx="6" fill="#fafaf8" stroke="#ddd"/>
+        <text x="160" y="208" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#2a2a2a">Algorithms</text>
+        <line x1="160" y1="140" x2="160" y2="185" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+      </svg>
+      <div class="info-box" style="width:100%">
+        <div class="ib-label">Key Insight</div>
+        <p class="text-sm" style="color:var(--ink-soft)">Logic provides the <strong>formal grammar</strong> for expressing knowledge that machines can process and reason with.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">03 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 4 – Propositional Logic Definition ══════════ -->
+<div class="slide content-slide" id="s4">
+  <div class="label-strip ls-red"></div>
+  <h2 class="slide-heading"><span class="accent-dot"></span>Propositional Logic (PL)</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box">
+        <div class="hb-label">Definition</div>
+        <p>Deals with simple <strong>declarative propositions</strong> and their logical relationships. A proposition is a statement that is either <em>True</em> or <em>False</em>.</p>
+      </div>
+      <div class="mt-2">
+        <div class="card">
+          <div class="card-title">Example Propositions</div>
+          <div class="formula">P = "It is raining."</div>
+          <div class="formula">Q = "I will stay at home."</div>
+          <div class="formula">P → Q = "If raining, stay home."</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:12px;">Logical Connectives</div>
+      <div class="connective-grid stagger">
+        <div class="conn-item"><span class="sym">∧</span><span class="name">AND</span></div>
+        <div class="conn-item"><span class="sym">∨</span><span class="name">OR</span></div>
+        <div class="conn-item"><span class="sym">¬</span><span class="name">NOT</span></div>
+        <div class="conn-item"><span class="sym">→</span><span class="name">IMPLIES</span></div>
+        <div class="conn-item"><span class="sym">↔</span><span class="name">IFF</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">04 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 5 – PL Symbolic Overview ═══════════════════ -->
+<div class="slide content-slide" id="s5">
+  <div class="label-strip ls-red"></div>
+  <h2 class="slide-heading"><span class="accent-dot"></span>Propositional Logic — Symbolic Structure</h2>
+  <div class="slide-rule"></div>
+  <div class="diagram-container">
+    <svg viewBox="0 0 700 340" width="700" height="340" style="max-width:100%;">
+      <!-- Background lanes -->
+      <rect x="0" y="0" width="700" height="340" rx="10" fill="#fafaf8"/>
+      <!-- Header -->
+      <rect x="0" y="0" width="700" height="44" rx="10" fill="#0d0d0d"/>
+      <text x="20" y="28" font-family="'JetBrains Mono',monospace" font-size="13" fill="#fff" letter-spacing=".08em">PROPOSITIONAL LOGIC — BUILDING BLOCKS</text>
+
+      <!-- Atoms -->
+      <rect x="20" y="60" width="140" height="100" rx="8" fill="#fff" stroke="#ddd"/>
+      <text x="90" y="82" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#c0392b" letter-spacing=".1em">ATOMS</text>
+      <text x="90" y="103" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#2a2a2a">P, Q, R, ...</text>
+      <text x="90" y="120" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#666" font-style="italic">Simple statements</text>
+      <text x="90" y="140" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#666" font-style="italic">True / False only</text>
+
+      <!-- Connectives box -->
+      <rect x="180" y="60" width="160" height="100" rx="8" fill="#fff" stroke="#ddd"/>
+      <text x="260" y="82" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#c0392b" letter-spacing=".1em">CONNECTIVES</text>
+      <text x="260" y="105" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="14" fill="#1a3a6b">∧ ∨ ¬ → ↔</text>
+      <text x="260" y="128" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#666" font-style="italic">Combine propositions</text>
+
+      <!-- Formulas -->
+      <rect x="360" y="60" width="160" height="100" rx="8" fill="#fff" stroke="#ddd"/>
+      <text x="440" y="82" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#c0392b" letter-spacing=".1em">FORMULAS</text>
+      <text x="440" y="105" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#1a3a6b">P ∧ Q, ¬P, P→Q</text>
+      <text x="440" y="128" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#666" font-style="italic">Composed statements</text>
+
+      <!-- Semantics -->
+      <rect x="540" y="60" width="140" height="100" rx="8" fill="#fff" stroke="#ddd"/>
+      <text x="610" y="82" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#c0392b" letter-spacing=".1em">SEMANTICS</text>
+      <text x="610" y="105" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#2a2a2a">Truth Tables</text>
+      <text x="610" y="125" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#666" font-style="italic">Assigns T/F to</text>
+      <text x="610" y="140" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#666" font-style="italic">formulas</text>
+
+      <!-- Arrows -->
+      <line x1="160" y1="110" x2="180" y2="110" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="340" y1="110" x2="360" y2="110" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="520" y1="110" x2="540" y2="110" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Bottom: example -->
+      <rect x="20" y="185" width="660" height="130" rx="8" fill="#fff" stroke="#ddd"/>
+      <text x="40" y="210" font-family="'JetBrains Mono',monospace" font-size="10" fill="#c0392b" letter-spacing=".1em">COMPLETE EXAMPLE</text>
+      <text x="40" y="234" font-family="'Source Serif 4',serif" font-size="13" fill="#0d0d0d">Let P = "It is raining"   and   Q = "I carry an umbrella"</text>
+      <text x="40" y="256" font-family="'JetBrains Mono',monospace" font-size="12" fill="#1a3a6b">Formula:   P → Q   means   "If it rains, I carry an umbrella"</text>
+      <rect x="40" y="268" width="620" height="1" fill="#eee"/>
+      <text x="40" y="290" font-family="'Source Serif 4',serif" font-size="12" fill="#444">When P = T and Q = F →  P → Q = <tspan fill="#c0392b" font-weight="bold">FALSE</tspan>   (It rained but I didn't take umbrella)</text>
+      <text x="40" y="308" font-family="'Source Serif 4',serif" font-size="12" fill="#444">When P = T and Q = T →  P → Q = <tspan fill="#1a7a4a" font-weight="bold">TRUE</tspan></text>
+    </svg>
+  </div>
+  <div class="slide-tag">05 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 6 – Truth Tables ═══════════════════════════ -->
+<div class="slide content-slide" id="s6">
+  <div class="label-strip ls-red"></div>
+  <h2 class="slide-heading"><span class="accent-dot"></span>Truth Tables</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box">
+        <div class="hb-label">Purpose</div>
+        <p>Define the <strong>truth values</strong> of logical expressions based on their components. Systematically enumerate all possible combinations of inputs.</p>
+      </div>
+      <div class="mt-2">
+        <table class="styled-table truth-table">
+          <thead><tr><th>P</th><th>Q</th><th>P ∧ Q</th><th>P ∨ Q</th><th>P → Q</th></tr></thead>
+          <tbody>
+            <tr><td class="T">T</td><td class="T">T</td><td class="T">T</td><td class="T">T</td><td class="T">T</td></tr>
+            <tr><td class="T">T</td><td class="F">F</td><td class="F">F</td><td class="T">T</td><td class="F">F</td></tr>
+            <tr><td class="F">F</td><td class="T">T</td><td class="F">F</td><td class="T">T</td><td class="T">T</td></tr>
+            <tr><td class="F">F</td><td class="F">F</td><td class="F">F</td><td class="F">F</td><td class="T">T</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:12px;">Visual: AND Gate</div>
+      <svg viewBox="0 0 280 200" width="100%" style="max-height:200px; animation:fadeIn .7s ease both;">
+        <rect x="10" y="80" width="40" height="20" rx="3" fill="#fafaf8" stroke="#ddd"/>
+        <text x="30" y="95" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a3a6b">P=T</text>
+        <rect x="10" y="110" width="40" height="20" rx="3" fill="#fafaf8" stroke="#ddd"/>
+        <text x="30" y="125" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a3a6b">Q=T</text>
+        <line x1="50" y1="90" x2="90" y2="100" stroke="#888" stroke-width="1.5"/>
+        <line x1="50" y1="120" x2="90" y2="110" stroke="#888" stroke-width="1.5"/>
+        <!-- AND gate body -->
+        <path d="M90,80 L130,80 Q160,80 160,105 Q160,130 130,130 L90,130 Z" fill="#e8eef6" stroke="#1a3a6b" stroke-width="2"/>
+        <text x="120" y="110" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a3a6b">AND</text>
+        <line x1="160" y1="105" x2="200" y2="105" stroke="#888" stroke-width="1.5"/>
+        <rect x="200" y="90" width="50" height="30" rx="5" fill="#1a7a4a"/>
+        <text x="225" y="110" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff">TRUE</text>
+      </svg>
+      <div class="card mt-2">
+        <div class="card-title">De Morgan's Laws</div>
+        <div class="formula">¬(P ∨ Q) ≡ ¬P ∧ ¬Q</div>
+        <div class="formula">¬(P ∧ Q) ≡ ¬P ∨ ¬Q</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid)">Two expressions are <strong>logically equivalent</strong> when they yield identical truth tables.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">06 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 7 – Tautologies & Contradictions ═══════════ -->
+<div class="slide content-slide" id="s7">
+  <div class="label-strip ls-red"></div>
+  <h2 class="slide-heading"><span class="accent-dot"></span>Tautologies, Contradictions &amp; Equivalence</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="card">
+      <div class="card-title" style="color: var(--accent3);">✔ Tautology</div>
+      <p><strong>Always TRUE</strong> regardless of the truth values of constituent propositions.</p>
+      <div class="formula" style="margin-top:12px;">P ∨ ¬P</div>
+      <p class="text-xs mt-1" style="color:var(--ink-mid)">Law of Excluded Middle: something is either true or not true — no middle ground.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color: var(--accent);">✘ Contradiction</div>
+      <p><strong>Always FALSE</strong> regardless of truth values. Represents logical impossibility.</p>
+      <div class="formula" style="margin-top:12px;">P ∧ ¬P</div>
+      <p class="text-xs mt-1" style="color:var(--ink-mid)">A statement cannot be both true and false simultaneously.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color: var(--accent2);">≡ Equivalence</div>
+      <p>Two expressions are equivalent when they share <strong>identical truth tables</strong>.</p>
+      <div class="formula" style="margin-top:12px;">¬(P ∨ Q) ≡ ¬P ∧ ¬Q</div>
+      <p class="text-xs mt-1" style="color:var(--ink-mid)">De Morgan's Laws — fundamental equivalences in logic.</p>
+    </div>
+  </div>
+  <div class="mt-2 diagram-container">
+    <svg viewBox="0 0 640 100" width="640" style="max-width:100%;">
+      <rect x="0" y="0" width="200" height="90" rx="8" fill="#e8f6ec" stroke="#1a7a4a"/>
+      <text x="100" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a" letter-spacing=".1em">TAUTOLOGY</text>
+      <text x="100" y="50" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="20" fill="#1a7a4a">T T T T</text>
+      <text x="100" y="72" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#444">All rows = TRUE</text>
+      <rect x="220" y="0" width="200" height="90" rx="8" fill="#fdf0ee" stroke="#c0392b"/>
+      <text x="320" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#c0392b" letter-spacing=".1em">CONTRADICTION</text>
+      <text x="320" y="50" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="20" fill="#c0392b">F F F F</text>
+      <text x="320" y="72" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#444">All rows = FALSE</text>
+      <rect x="440" y="0" width="200" height="90" rx="8" fill="#eef2fc" stroke="#1a3a6b"/>
+      <text x="540" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b" letter-spacing=".1em">CONTINGENCY</text>
+      <text x="540" y="50" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="20" fill="#1a3a6b">T F T F</text>
+      <text x="540" y="72" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#444">Mixed values</text>
+    </svg>
+  </div>
+  <div class="slide-tag">07 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 8 – Applications of PL ════════════════════ -->
+<div class="slide content-slide" id="s8">
+  <div class="label-strip ls-red"></div>
+  <h2 class="slide-heading"><span class="accent-dot"></span>Applications of Propositional Logic</h2>
+  <div class="slide-rule"></div>
+  <div class="app-grid stagger">
+    <div class="app-card"><span class="app-icon">🔌</span><span class="app-label">Digital Circuit<br>Design</span></div>
+    <div class="app-card"><span class="app-icon">🤖</span><span class="app-label">Artificial<br>Intelligence</span></div>
+    <div class="app-card"><span class="app-icon">💻</span><span class="app-label">Software<br>Development</span></div>
+    <div class="app-card"><span class="app-icon">📐</span><span class="app-label">Mathematics<br>Proofs</span></div>
+    <div class="app-card"><span class="app-icon">🔒</span><span class="app-label">Cryptography</span></div>
+    <div class="app-card"><span class="app-icon">🗄️</span><span class="app-label">Databases &amp;<br>Queries</span></div>
+    <div class="app-card"><span class="app-icon">🤖</span><span class="app-label">Robotics<br>Decisions</span></div>
+    <div class="app-card"><span class="app-icon">⚖️</span><span class="app-label">Legal Systems<br>&amp; Contracts</span></div>
+  </div>
+  <div class="info-box mt-2">
+    <div class="ib-label">Real Example: Digital Gates</div>
+    <p class="text-sm" style="color:var(--ink-soft)">Logic gates (AND, OR, NOT) in computer hardware are <strong>direct physical implementations</strong> of propositional connectives. Every CPU instruction executes via these basic logical operations.</p>
+  </div>
+  <div class="slide-tag">08 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 9 – Limitations of PL ═════════════════════ -->
+<div class="slide content-slide" id="s9">
+  <div class="label-strip ls-red"></div>
+  <h2 class="slide-heading"><span class="accent-dot"></span>Limitations of Propositional Logic</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <ul class="bullet-list">
+        <li><span class="bull"></span><span><strong>Cannot express quantities:</strong> Words like "all," "some," "every," "none" are beyond PL's scope.</span></li>
+        <li><span class="bull"></span><span><strong>No relationships:</strong> Cannot represent connections or properties between objects.</span></li>
+        <li><span class="bull"></span><span><strong>No variables:</strong> Cannot handle statements involving unspecified objects.</span></li>
+        <li><span class="bull"></span><span><strong>Flat structure:</strong> Cannot decompose complex entities into their components.</span></li>
+      </ul>
+      <div class="highlight-box mt-2">
+        <div class="hb-label">Classic Example</div>
+        <p>"<strong>All humans are mortal.</strong>" — PL cannot represent this. It requires quantification over a domain of objects, which is the job of First-Order Logic.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="background: #fff8f8; border-color:#f5c6c0;">
+        <div class="card-title" style="color:var(--accent);">What PL Can Express</div>
+        <div class="formula">P ∧ Q  (Both P and Q)</div>
+        <div class="formula">P → Q  (If P then Q)</div>
+        <div class="formula">¬P ∨ Q  (Not P or Q)</div>
+      </div>
+      <div class="card mt-2" style="background: #f0f7ff; border-color:#b8d0f0;">
+        <div class="card-title" style="color:var(--accent2);">What PL Cannot Express</div>
+        <div class="formula" style="border-color:var(--accent); color:var(--accent);">∀x Human(x) → Mortal(x)</div>
+        <div class="formula" style="border-color:var(--accent); color:var(--accent);">∃x Student(x) ∧ Smart(x)</div>
+        <p class="text-xs mt-1" style="color:var(--ink-mid)">These require <strong>First-Order Logic</strong></p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">09 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 10 – First-Order Logic ═════════════════════ -->
+<div class="slide content-slide" id="s10">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>First-Order Logic (FOL)</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box">
+        <div class="ib-label">Definition</div>
+        <p class="text-sm" style="color:var(--ink-soft)">Extends propositional logic to include <strong>objects, relations, and quantifiers</strong>. Allows reasoning about domains of entities.</p>
+      </div>
+      <div class="mt-2">
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Predicates:</strong> Represent properties or relations. e.g., <em>Likes(Alice, Pizza)</em></span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Variables:</strong> Represent arbitrary objects. e.g., <em>x, y, z</em></span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Functions:</strong> Map objects to objects. e.g., <em>Father(x)</em></span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Constants:</strong> Fixed objects. e.g., <em>Alice, Bob</em></span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Domain of Discourse:</strong> The set of all objects under consideration.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:12px;">Quantifiers</div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title" style="font-size:1.2rem;">∀ Universal Quantifier</div>
+        <p class="text-sm">"For all" — applies to every object in the domain.</p>
+        <div class="formula">∀x Likes(x, Pizza) — "Everyone likes pizza"</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="font-size:1.2rem;">∃ Existential Quantifier</div>
+        <p class="text-sm">"There exists" — at least one object satisfies.</p>
+        <div class="formula">∃x Likes(x, Pizza) — "Someone likes pizza"</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">10 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 11 – FOL Example ═══════════════════════════ -->
+<div class="slide content-slide" id="s11">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>FOL — Worked Example</h2>
+  <div class="slide-rule"></div>
+  <div class="highlight-box" style="margin-bottom:16px;">
+    <div class="hb-label">Natural Language Statement</div>
+    <p style="font-size:1.1rem; color:var(--ink);">"<strong>Every student loves at least one subject.</strong>"</p>
+  </div>
+  <div class="three-col stagger">
+    <div class="card">
+      <div class="card-title">Step 1 — Domain</div>
+      <ul class="bullet-list">
+        <li><span class="bull" style="background:var(--accent2)"></span><span>Students: Alice, Bob, Charlie</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span>Subjects: Math, CS, Physics</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Step 2 — Predicates</div>
+      <div class="formula">Student(x)</div>
+      <div class="formula">Subject(y)</div>
+      <div class="formula">Loves(x, y)</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Step 3 — FOL Formula</div>
+      <div class="formula" style="font-size:.8rem;">∀x (Student(x) → ∃y (Subject(y) ∧ Loves(x,y)))</div>
+    </div>
+  </div>
+  <div class="info-box mt-2">
+    <div class="ib-label">Reading the Formula</div>
+    <p class="text-sm" style="color:var(--ink-soft)"><strong>"For all x,"</strong> if x is a student, <strong>"then there exists y"</strong> such that y is a subject <strong>and</strong> x loves y. The nested quantifiers capture the dependency — each student may love a <em>different</em> subject.</p>
+  </div>
+  <div class="slide-tag">11 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 12 – Why FOL is More Expressive ═══════════ -->
+<div class="slide content-slide" id="s12">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Why FOL is More Expressive than PL</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <ul class="bullet-list">
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Objects &amp; Relations:</strong> Reason about specific entities and how they relate to each other.</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Quantifiers:</strong> Express "all" (∀) and "some" (∃) — impossible in PL.</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Functions:</strong> Map objects to other objects, enabling compositional reasoning.</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Domain of Discourse:</strong> Define exactly what universe of objects we are reasoning about.</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="diagram-container">
+        <svg viewBox="0 0 300 260" width="300" height="260" style="animation:fadeIn .8s ease both;">
+          <!-- PL circle -->
+          <circle cx="130" cy="160" r="90" fill="#fdf0ee" stroke="#c0392b" stroke-width="2" opacity=".8"/>
+          <text x="80" y="165" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#c0392b">P ∧ Q</text>
+          <text x="80" y="182" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#c0392b">P → Q</text>
+          <text x="80" y="140" font-family="'JetBrains Mono',monospace" font-size="9" fill="#c0392b" text-anchor="middle" letter-spacing=".1em">PL</text>
+          <!-- FOL circle -->
+          <circle cx="170" cy="130" r="120" fill="#eef2fc" stroke="#1a3a6b" stroke-width="2" opacity=".7"/>
+          <text x="210" y="95" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a3a6b">∀x P(x)</text>
+          <text x="210" y="112" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a3a6b">∃x Q(x)</text>
+          <text x="210" y="132" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a3a6b">f(x,y)</text>
+          <text x="210" y="68" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a3a6b" text-anchor="middle" letter-spacing=".1em">FOL</text>
+          <!-- PL ⊂ FOL label -->
+          <text x="150" y="250" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#666" font-style="italic">PL ⊂ FOL — FOL strictly subsumes PL</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">12 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 13 – PL vs FOL Comparison ════════════════ -->
+<div class="slide content-slide" id="s13">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Propositional Logic vs. First-Order Logic</h2>
+  <div class="slide-rule"></div>
+  <table class="styled-table" style="animation:fadeUp .6s ease both;">
+    <thead>
+      <tr><th>Aspect</th><th>Propositional Logic</th><th>First-Order Logic</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Focus</strong></td><td>Propositions (T/F statements)</td><td>Objects and their relations</td></tr>
+      <tr><td><strong>Complexity</strong></td><td>Relatively simple</td><td>More expressive &amp; powerful</td></tr>
+      <tr><td><strong>Quantifiers</strong></td><td>Not available</td><td>Uses ∀ (universal) and ∃ (existential)</td></tr>
+      <tr><td><strong>Expressiveness</strong></td><td>Limited to simple statements</td><td>Can express complex relations</td></tr>
+      <tr><td><strong>Variables</strong></td><td>Not supported</td><td>Full variable support</td></tr>
+      <tr><td><strong>Functions</strong></td><td>Not supported</td><td>Supports function symbols</td></tr>
+      <tr><td><strong>Decidability</strong></td><td>Always decidable</td><td>Semi-decidable (undecidable in general)</td></tr>
+    </tbody>
+  </table>
+  <div class="compare-bar mt-2" style="animation:fadeUp .6s .3s ease both;">
+    <div class="cb-side">
+      <div class="cb-head" style="color:var(--accent);">PL Strengths</div>
+      <ul><li>Simple to implement</li><li>Always decidable</li><li>Digital circuits</li></ul>
+    </div>
+    <div class="cb-side">
+      <div class="cb-head" style="color:var(--accent2);">FOL Strengths</div>
+      <ul><li>Knowledge representation</li><li>Database queries</li><li>AI reasoning</li></ul>
+    </div>
+  </div>
+  <div class="slide-tag">13 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 14 – Applications of FOL ════════════════ -->
+<div class="slide content-slide" id="s14">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Applications of First-Order Logic</h2>
+  <div class="slide-rule"></div>
+  <div class="app-grid stagger">
+    <div class="app-card"><span class="app-icon">🧠</span><span class="app-label">Artificial<br>Intelligence</span></div>
+    <div class="app-card"><span class="app-icon">🗄️</span><span class="app-label">Databases<br>SQL / Query</span></div>
+    <div class="app-card"><span class="app-icon">🗣️</span><span class="app-label">Linguistics<br>NLP Semantics</span></div>
+    <div class="app-card"><span class="app-icon">📐</span><span class="app-label">Mathematics<br>Formal Proofs</span></div>
+    <div class="app-card"><span class="app-icon">🧩</span><span class="app-label">Philosophy<br>Argumentation</span></div>
+    <div class="app-card"><span class="app-icon">🔍</span><span class="app-label">Knowledge<br>Representation</span></div>
+    <div class="app-card"><span class="app-icon">🤖</span><span class="app-label">Robot<br>Planning</span></div>
+    <div class="app-card"><span class="app-icon">⚙️</span><span class="app-label">Automated<br>Theorem Proving</span></div>
+  </div>
+  <div class="info-box mt-2">
+    <div class="ib-label">SQL Connection</div>
+    <p class="text-sm" style="color:var(--ink-soft)">SQL's <code>WHERE</code> clauses, <code>EXISTS</code>, and <code>FOR ALL</code> constructs are direct realizations of FOL quantifiers. e.g., <strong>SELECT * WHERE EXISTS (subquery)</strong> mirrors ∃x.</p>
+  </div>
+  <div class="slide-tag">14 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 15 – Conclusion: PL & FOL ════════════════ -->
+<div class="slide content-slide" id="s15">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Conclusion — Logic Foundations</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <ul class="bullet-list">
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Propositional Logic</strong> deals with simple propositions and truth values via connectives.</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>First-Order Logic</strong> extends PL with objects, relations, and quantifiers (∀, ∃).</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Both are <strong>foundational</strong> in mathematics, computer science, and AI.</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>PL</strong> excels in digital circuits, software testing, and simple decision-making.</span></li>
+        <li><span class="bull" style="background:var(--accent2)"></span><span><strong>FOL</strong> is essential for knowledge representation, databases, and complex reasoning.</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="card" style="background: linear-gradient(135deg, #f0f7ff, #fff); border-color: var(--accent2);">
+        <div class="card-title" style="color:var(--accent2); font-size:.9rem;">Key Takeaway</div>
+        <p style="font-size:.95rem; line-height:1.7; color:var(--ink);">Understanding formal logic is <strong>crucial for developing AI algorithms</strong>. These systems provide the rigorous foundations for how machines represent and manipulate knowledge.</p>
+        <div class="mt-2" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="tag-chip">PL ⊂ FOL</span>
+          <span class="tag-chip">Decidability</span>
+          <span class="tag-chip">AI Reasoning</span>
+          <span class="tag-chip">Databases</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">15 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 16 – Section: Probabilistic Reasoning ══════ -->
+<div class="slide section-cover" id="s16">
+  <div class="label-strip ls-gold"></div>
+  <div class="section-number">Unit 3 · Part II</div>
+  <h2>Probabilistic Reasoning<br>&amp; Bayesian Networks</h2>
+  <div class="section-rule" style="background: var(--gold);"></div>
+  <div class="section-desc">Handling uncertainty through probability theory and graphical models.</div>
+  <div class="big-num">2</div>
+  <div class="slide-tag">16 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 17 – Bayes Theorem ══════════════════════ -->
+<div class="slide content-slide" id="s17">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Bayes' Theorem</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--gold); background:linear-gradient(135deg,#fffbf0,#fff);">
+        <div class="hb-label" style="color:var(--gold);">Core Formula</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:1.4rem; color:var(--ink); text-align:center; padding:12px 0;">
+          P(A|B) = <span style="color:var(--accent2);">P(B|A) · P(A)</span> / <span style="color:var(--accent);">P(B)</span>
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="prob-block">
+          <div class="prob-item"><div class="plabel">Posterior</div>P(A|B)</div>
+          <div class="prob-item"><div class="plabel">Likelihood</div>P(B|A)</div>
+          <div class="prob-item"><div class="plabel">Prior</div>P(A)</div>
+          <div class="prob-item"><div class="plabel">Evidence</div>P(B)</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Medical Diagnosis Example</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>A</strong> = Patient has disease</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>B</strong> = Test result is positive</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>P(A|B)</strong> = Probability of disease given positive test</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>P(B|A)</strong> = Test sensitivity (true positive rate)</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>P(A)</strong> = Prevalence of disease in population</span></li>
+        </ul>
+      </div>
+      <div class="info-box mt-2">
+        <div class="ib-label">Intuition</div>
+        <p class="text-sm" style="color:var(--ink-soft)">Bayes' theorem <strong>updates prior beliefs</strong> with new evidence to compute posterior probabilities — the foundation of Bayesian reasoning.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">17 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 18 – Probability Fundamentals ═══════════ -->
+<div class="slide content-slide" id="s18">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Probability Fundamentals</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card">
+        <div class="card-title">Axioms of Probability</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--gold)"></span><span>0 ≤ P(A) ≤ 1 for all events A</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span>P(Ω) = 1 (certain event)</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span>P(A ∪ B) = P(A) + P(B) if mutually exclusive</span></li>
+        </ul>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Chain Rule</div>
+        <div class="formula">P(A, B) = P(A|B) · P(B)</div>
+        <div class="formula">P(A, B) = P(B|A) · P(A)</div>
+      </div>
+    </div>
+    <div>
+      <div class="diagram-container">
+        <svg viewBox="0 0 300 220" width="300" height="220" style="animation:fadeIn .8s ease both;">
+          <!-- Venn diagram -->
+          <rect x="10" y="10" width="280" height="200" rx="10" fill="#fafaf8" stroke="#ddd"/>
+          <circle cx="120" cy="110" r="70" fill="#eef2fc" stroke="#1a3a6b" stroke-width="1.5" opacity=".8"/>
+          <circle cx="180" cy="110" r="70" fill="#fdf0ee" stroke="#c0392b" stroke-width="1.5" opacity=".7"/>
+          <text x="90" y="115" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="14" fill="#1a3a6b">A</text>
+          <text x="210" y="115" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="14" fill="#c0392b">B</text>
+          <text x="150" y="100" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#555">A∩B</text>
+          <text x="150" y="115" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#777">P(A,B)</text>
+          <text x="150" y="195" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#888" font-style="italic">Sample Space Ω</text>
+        </svg>
+      </div>
+      <div class="info-box">
+        <div class="ib-label">Marginal Probability</div>
+        <div class="formula" style="margin:4px 0;">P(A) = ΣB P(A, B)</div>
+        <p class="text-xs" style="color:var(--ink-mid)">Sum over all values of B to obtain the marginal.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">18 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 19 – Bayes Equations ═══════════════════ -->
+<div class="slide content-slide" id="s19">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Key Probability Equations</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="card" style="background:linear-gradient(135deg,#f4f7ff,#fff); border-color:var(--accent2);">
+      <div class="card-title" style="color:var(--accent2);">Conditional Probability</div>
+      <div class="formula" style="font-size:1rem;">P(a|b) = P(a,b) / P(b)</div>
+      <p class="text-xs mt-1" style="color:var(--ink-mid)">Probability of a given that b has occurred.</p>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,#fffbf0,#fff); border-color:var(--gold);">
+      <div class="card-title" style="color:var(--gold);">Joint Probability</div>
+      <div class="formula" style="font-size:1rem; border-color:var(--gold);">P(a,b) = P(a|b) · P(b)</div>
+      <p class="text-xs mt-1" style="color:var(--ink-mid)">Probability that both a and b occur.</p>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,#fff8f8,#fff); border-color:var(--accent);">
+      <div class="card-title" style="color:var(--accent);">Bayes' Rule</div>
+      <div class="formula" style="font-size:1rem; border-color:var(--accent);">P(b|a) = P(a|b)·P(b) / P(a)</div>
+      <p class="text-xs mt-1" style="color:var(--ink-mid)">Invert the conditioning.</p>
+    </div>
+  </div>
+  <div class="diagram-container mt-2" style="animation:fadeUp .6s .3s ease both;">
+    <svg viewBox="0 0 640 110" width="640" style="max-width:100%;">
+      <rect x="0" y="0" width="640" height="110" rx="8" fill="#fafaf8" stroke="#eee"/>
+      <text x="20" y="24" font-family="'JetBrains Mono',monospace" font-size="10" fill="#888" letter-spacing=".12em">FLOW: FROM JOINT TO CONDITIONAL TO POSTERIOR</text>
+      <!-- boxes -->
+      <rect x="20" y="36" width="140" height="50" rx="6" fill="#fff" stroke="#1a3a6b"/>
+      <text x="90" y="58" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a3a6b">Joint: P(a,b)</text>
+      <text x="90" y="76" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#666" font-style="italic">Both events</text>
+
+      <line x1="160" y1="61" x2="190" y2="61" stroke="#888" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="175" y="55" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">÷P(b)</text>
+
+      <rect x="190" y="36" width="140" height="50" rx="6" fill="#fff" stroke="#b8860b"/>
+      <text x="260" y="58" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#b8860b">Cond: P(a|b)</text>
+      <text x="260" y="76" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#666" font-style="italic">Given b occurred</text>
+
+      <line x1="330" y1="61" x2="360" y2="61" stroke="#888" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="345" y="55" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">·P(b)/P(a)</text>
+
+      <rect x="360" y="36" width="140" height="50" rx="6" fill="#fff" stroke="#c0392b"/>
+      <text x="430" y="58" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#c0392b">Post: P(b|a)</text>
+      <text x="430" y="76" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#666" font-style="italic">Updated belief</text>
+
+      <line x1="500" y1="61" x2="530" y2="61" stroke="#888" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="530" y="36" width="96" height="50" rx="6" fill="#1a3a6b"/>
+      <text x="578" y="58" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">INFERENCE</text>
+      <text x="578" y="76" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#aac" font-style="italic">Decision</text>
+    </svg>
+  </div>
+  <div class="slide-tag">19 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 20 – Conditional Independence ════════════ -->
+<div class="slide content-slide" id="s20">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Conditional Independence &amp; Probability Rules</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card">
+        <div class="card-title">Independence</div>
+        <div class="formula">P(A,B) = P(A) · P(B)</div>
+        <p class="text-sm mt-1" style="color:var(--ink-soft)">A and B are <strong>independent</strong> if knowing B gives no information about A.</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Conditional Independence</div>
+        <div class="formula">P(A,B|C) = P(A|C) · P(B|C)</div>
+        <p class="text-sm mt-1" style="color:var(--ink-soft)">A and B are conditionally independent given C — crucial for Bayesian Networks.</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Total Probability</div>
+        <div class="formula">P(A) = Σi P(A|Bi) · P(Bi)</div>
+      </div>
+    </div>
+    <div>
+      <div class="diagram-container">
+        <svg viewBox="0 0 300 240" width="300" height="240" style="animation:fadeIn .8s ease both;">
+          <rect x="0" y="0" width="300" height="240" rx="8" fill="#fafaf8" stroke="#ddd"/>
+          <text x="150" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#888" letter-spacing=".1em">CONDITIONAL INDEPENDENCE</text>
+          <!-- C node -->
+          <circle cx="150" cy="75" r="28" fill="#1a3a6b"/>
+          <text x="150" y="80" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="14" fill="#fff">C</text>
+          <!-- A node -->
+          <circle cx="75" cy="175" r="28" fill="#fafaf8" stroke="#1a3a6b" stroke-width="2"/>
+          <text x="75" y="180" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="14" fill="#1a3a6b">A</text>
+          <!-- B node -->
+          <circle cx="225" cy="175" r="28" fill="#fafaf8" stroke="#1a3a6b" stroke-width="2"/>
+          <text x="225" y="180" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="14" fill="#1a3a6b">B</text>
+          <!-- Edges C→A C→B -->
+          <line x1="128" y1="98" x2="93" y2="150" stroke="#1a3a6b" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="172" y1="98" x2="207" y2="150" stroke="#1a3a6b" stroke-width="2" marker-end="url(#arr)"/>
+          <!-- A⊥B given C -->
+          <line x1="103" y1="175" x2="197" y2="175" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="6,3"/>
+          <text x="150" y="168" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#c0392b">A ⊥ B | C</text>
+          <text x="150" y="210" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#666" font-style="italic">A and B independent given C</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">20 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 21 – Joint Probability Table ════════════ -->
+<div class="slide content-slide" id="s21">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Joint Probability Distribution</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box">
+        <div class="ib-label">Definition</div>
+        <p class="text-sm" style="color:var(--ink-soft)">A <strong>full joint distribution</strong> over n variables assigns a probability to every combination of variable values. For n binary variables, this requires 2ⁿ entries.</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Scaling Problem</div>
+        <table class="styled-table" style="font-size:.8rem;">
+          <thead><tr><th>Variables (n)</th><th>Entries (2ⁿ)</th></tr></thead>
+          <tbody>
+            <tr><td>2</td><td>4</td></tr>
+            <tr><td>10</td><td>1,024</td></tr>
+            <tr><td>30</td><td>~1 billion</td></tr>
+            <tr><td>100</td><td>1.27 × 10³⁰</td></tr>
+          </tbody>
+        </table>
+        <p class="text-xs mt-1" style="color:var(--accent);">⟹ This is why we need Bayesian Networks!</p>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:12px;">Example: 3 Binary Variables</div>
+      <table class="styled-table truth-table" style="font-size:.82rem;">
+        <thead><tr><th>Burglary</th><th>Earthquake</th><th>Alarm</th><th>P</th></tr></thead>
+        <tbody>
+          <tr><td class="T">T</td><td class="T">T</td><td class="T">T</td><td>0.95</td></tr>
+          <tr><td class="T">T</td><td class="T">T</td><td class="F">F</td><td>0.05</td></tr>
+          <tr><td class="T">T</td><td class="F">F</td><td class="T">T</td><td>0.94</td></tr>
+          <tr><td class="T">T</td><td class="F">F</td><td class="F">F</td><td>0.06</td></tr>
+          <tr><td class="F">F</td><td class="T">T</td><td class="T">T</td><td>0.29</td></tr>
+          <tr><td class="F">F</td><td class="F">F</td><td class="F">F</td><td>0.999</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-tag">21 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 22 – Bayesian Network Intro ═════════════ -->
+<div class="slide content-slide" id="s22">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Bayesian Network</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--gold); background:linear-gradient(135deg,#fffbf0,#fff);">
+        <div class="hb-label" style="color:var(--gold);">Definition</div>
+        <p>A <strong>Directed Acyclic Graph (DAG)</strong> where nodes represent random variables and directed edges represent conditional dependencies. Each node has a Conditional Probability Table (CPT).</p>
+      </div>
+      <ul class="bullet-list mt-2">
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>Nodes:</strong> Random variables (discrete or continuous)</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>Edges:</strong> Causal/dependency relationships</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>CPT:</strong> P(node | parents) for each node</span></li>
+        <li><span class="bull" style="background:var(--gold)"></span><span><strong>Goal:</strong> Compact representation of joint distribution</span></li>
+      </ul>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 320 280" width="320" height="280" style="animation:fadeIn .8s ease both;">
+        <defs>
+          <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#b8860b"/>
+          </marker>
+        </defs>
+        <!-- Burglary -->
+        <ellipse cx="90" cy="50" rx="60" ry="28" fill="#fff" stroke="#b8860b" stroke-width="2"/>
+        <text x="90" y="45" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#0d0d0d" font-weight="600">Burglary</text>
+        <text x="90" y="62" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">P(B)=0.001</text>
+
+        <!-- Earthquake -->
+        <ellipse cx="230" cy="50" rx="60" ry="28" fill="#fff" stroke="#b8860b" stroke-width="2"/>
+        <text x="230" y="45" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#0d0d0d" font-weight="600">Earthquake</text>
+        <text x="230" y="62" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">P(E)=0.002</text>
+
+        <!-- Alarm -->
+        <ellipse cx="160" cy="145" rx="60" ry="28" fill="#fff" stroke="#b8860b" stroke-width="2"/>
+        <text x="160" y="140" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#0d0d0d" font-weight="600">Alarm</text>
+        <text x="160" y="157" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">P(A|B,E)</text>
+
+        <!-- JohnCalls -->
+        <ellipse cx="80" cy="240" rx="60" ry="28" fill="#fff" stroke="#b8860b" stroke-width="2"/>
+        <text x="80" y="235" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#0d0d0d" font-weight="600">JohnCalls</text>
+        <text x="80" y="252" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">P(J|A)</text>
+
+        <!-- MaryCalls -->
+        <ellipse cx="240" cy="240" rx="60" ry="28" fill="#fff" stroke="#b8860b" stroke-width="2"/>
+        <text x="240" y="235" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#0d0d0d" font-weight="600">MaryCalls</text>
+        <text x="240" y="252" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">P(M|A)</text>
+
+        <!-- Edges -->
+        <line x1="118" y1="67" x2="138" y2="120" stroke="#b8860b" stroke-width="1.8" marker-end="url(#arr2)"/>
+        <line x1="202" y1="67" x2="182" y2="120" stroke="#b8860b" stroke-width="1.8" marker-end="url(#arr2)"/>
+        <line x1="125" y1="162" x2="95" y2="215" stroke="#b8860b" stroke-width="1.8" marker-end="url(#arr2)"/>
+        <line x1="195" y1="162" x2="215" y2="215" stroke="#b8860b" stroke-width="1.8" marker-end="url(#arr2)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">22 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 23 – BN Joint Probability ═════════════ -->
+<div class="slide content-slide" id="s23">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Joint Probability in Bayesian Networks</h2>
+  <div class="slide-rule"></div>
+  <div class="highlight-box" style="border-color:var(--gold); background:linear-gradient(135deg,#fffbf0,#fff);">
+    <div class="hb-label" style="color:var(--gold);">Query: P(j ∧ m ∧ a ∧ ¬b ∧ ¬e)</div>
+    <p style="font-family:'JetBrains Mono',monospace; font-size:.95rem; color:var(--ink);">Compute the probability that: John calls, Mary calls, Alarm rings, No Burglary, No Earthquake</p>
+  </div>
+  <div class="mt-2 stagger">
+    <div class="card">
+      <div class="card-title">Factored Joint Formula</div>
+      <div class="formula" style="font-size:.85rem; line-height:1.8;">
+        P(j,m,a,¬b,¬e) = P(j|a) · P(m|a) · P(a|¬b,¬e) · P(¬b) · P(¬e)
+      </div>
+    </div>
+    <div class="prob-block mt-2">
+      <div class="prob-item"><div class="plabel">P(j|a)</div>0.90</div>
+      <div class="prob-item"><div class="plabel">P(m|a)</div>0.70</div>
+      <div class="prob-item"><div class="plabel">P(a|¬b,¬e)</div>0.001</div>
+      <div class="prob-item"><div class="plabel">P(¬b)</div>0.999</div>
+      <div class="prob-item"><div class="plabel">P(¬e)</div>0.998</div>
+    </div>
+    <div class="info-box mt-2">
+      <div class="ib-label">Key Insight</div>
+      <p class="text-sm" style="color:var(--ink-soft)">The Bayesian Network allows us to compute any joint probability as a <strong>product of conditional probabilities</strong>, exploiting the conditional independence structure to avoid exponential storage.</p>
+    </div>
+  </div>
+  <div class="slide-tag">23 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 24 – Inference in BN ═══════════════════ -->
+<div class="slide content-slide" id="s24">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Inference in Bayesian Networks</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box">
+        <div class="ib-label">Goal of Inference</div>
+        <p class="text-sm" style="color:var(--ink-soft)">Compute <strong>posterior probabilities</strong> of query variables given evidence (observed variables).</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Types of Inference</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Exact:</strong> Variable elimination, Junction tree</span></li>
+          <li><span class="bull" style="background:var(--accent)"></span><span><strong>Approximate:</strong> Monte Carlo sampling, Loopy belief propagation</span></li>
+        </ul>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Query Types</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Diagnostic:</strong> P(cause|effect) — e.g., P(burglary|alarm)</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Causal:</strong> P(effect|cause) — e.g., P(alarm|burglary)</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Intercausal:</strong> Between causes given effect</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 280" width="300" height="280" style="animation:fadeIn .8s ease both;">
+        <rect x="0" y="0" width="300" height="280" rx="8" fill="#fafaf8" stroke="#ddd"/>
+        <text x="150" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#888" letter-spacing=".12em">VARIABLE ELIMINATION</text>
+        <!-- Steps -->
+        <rect x="20" y="36" width="260" height="36" rx="6" fill="#fff" stroke="#1a3a6b"/>
+        <text x="30" y="55" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b">1. Choose elimination order</text>
+        <rect x="20" y="82" width="260" height="36" rx="6" fill="#fff" stroke="#b8860b"/>
+        <text x="30" y="101" font-family="'JetBrains Mono',monospace" font-size="10" fill="#b8860b">2. Sum out each hidden variable</text>
+        <rect x="20" y="128" width="260" height="36" rx="6" fill="#fff" stroke="#1a7a4a"/>
+        <text x="30" y="147" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a">3. Multiply factors</text>
+        <rect x="20" y="174" width="260" height="36" rx="6" fill="#fff" stroke="#c0392b"/>
+        <text x="30" y="193" font-family="'JetBrains Mono',monospace" font-size="10" fill="#c0392b">4. Normalize result</text>
+        <rect x="20" y="220" width="260" height="44" rx="6" fill="#0d0d0d"/>
+        <text x="150" y="240" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff">P(Query | Evidence)</text>
+        <text x="150" y="257" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#aaa" font-style="italic">Posterior probability</text>
+        <!-- Arrows -->
+        <line x1="150" y1="72" x2="150" y2="82" stroke="#888" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="150" y1="118" x2="150" y2="128" stroke="#888" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="150" y1="164" x2="150" y2="174" stroke="#888" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="150" y1="210" x2="150" y2="220" stroke="#888" stroke-width="1.5" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">24 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 25 – BN Summary ════════════════════════ -->
+<div class="slide content-slide" id="s25">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Bayesian Networks — Summary</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="card" style="background:linear-gradient(135deg,#fffbf0,#fff); border-color:var(--gold);">
+      <div class="card-title" style="color:var(--gold);">Compact Representation</div>
+      <p class="text-sm">BNs encode the full joint distribution using <strong>O(n·2ᵏ)</strong> parameters instead of O(2ⁿ), where k is the max number of parents.</p>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,#f0f7ff,#fff); border-color:var(--accent2);">
+      <div class="card-title" style="color:var(--accent2);">Conditional Independence</div>
+      <p class="text-sm">The <strong>Markov condition</strong>: each node is conditionally independent of its non-descendants given its parents.</p>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,#f0fff4,#fff); border-color:var(--accent3);">
+      <div class="card-title" style="color:var(--accent3);">Learning from Data</div>
+      <p class="text-sm">Both structure (DAG) and parameters (CPTs) can be <strong>learned from data</strong> using maximum likelihood or Bayesian estimation.</p>
+    </div>
+  </div>
+  <div class="diagram-container mt-2" style="animation:fadeUp .6s .3s ease both;">
+    <svg viewBox="0 0 640 90" width="640" style="max-width:100%;">
+      <rect x="0" y="0" width="640" height="90" rx="8" fill="#fafaf8" stroke="#eee"/>
+      <text x="20" y="22" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">STORAGE COMPARISON: FULL JOINT vs BAYESIAN NETWORK</text>
+      <!-- Full joint bar -->
+      <rect x="20" y="36" width="580" height="18" rx="4" fill="#fdf0ee" stroke="#c0392b"/>
+      <text x="25" y="50" font-family="'JetBrains Mono',monospace" font-size="10" fill="#c0392b">Full Joint (5 binary vars): 2⁵ = 32 entries</text>
+      <!-- BN bar -->
+      <rect x="20" y="60" width="180" height="18" rx="4" fill="#e8f6ec" stroke="#1a7a4a"/>
+      <text x="25" y="74" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a">Bayesian Network: 10 entries (conditional on structure)</text>
+    </svg>
+  </div>
+  <div class="slide-tag">25 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 26 – BN Applications (AI & Medical) ═══ -->
+<div class="slide content-slide" id="s26">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Where Are Bayesian Networks Used? (I)</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title" style="font-size:.9rem;">🤖 Artificial Intelligence &amp; Machine Learning</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Decision Support Systems:</strong> Medical diagnosis, fault detection, risk assessment.</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Reinforcement Learning:</strong> Belief-state estimation for agents under partial observability.</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>NLP:</strong> Speech recognition and machine translation probability models.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title" style="font-size:.9rem;">🏥 Healthcare &amp; Medical Diagnosis</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent)"></span><span><strong>Disease Prediction:</strong> Predict diseases based on symptoms and test results.</span></li>
+          <li><span class="bull" style="background:var(--accent)"></span><span><strong>Genetic Research:</strong> Identify gene–disease relationships.</span></li>
+          <li><span class="bull" style="background:var(--accent)"></span><span><strong>Patient Monitoring:</strong> Model uncertainty in ICU monitoring systems.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="diagram-container mt-2" style="animation:fadeIn .7s .3s ease both;">
+    <svg viewBox="0 0 640 70" width="640" style="max-width:100%;">
+      <rect x="0" y="0" width="640" height="70" rx="8" fill="#fafaf8" stroke="#eee"/>
+      <text x="20" y="20" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">MEDICAL EXAMPLE: SYMPTOM → DISEASE INFERENCE</text>
+      <rect x="20" y="30" width="100" height="28" rx="5" fill="#fdf0ee" stroke="#c0392b"/>
+      <text x="70" y="48" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#c0392b">Fever</text>
+      <rect x="140" y="30" width="100" height="28" rx="5" fill="#fdf0ee" stroke="#c0392b"/>
+      <text x="190" y="48" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#c0392b">Cough</text>
+      <rect x="260" y="30" width="100" height="28" rx="5" fill="#fdf0ee" stroke="#c0392b"/>
+      <text x="310" y="48" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#c0392b">Fatigue</text>
+      <line x1="360" y1="44" x2="390" y2="44" stroke="#888" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="390" y="24" width="130" height="36" rx="5" fill="#1a3a6b"/>
+      <text x="455" y="46" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff">P(COVID|symptoms)</text>
+      <line x1="520" y1="44" x2="560" y2="44" stroke="#888" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="560" y="30" width="66" height="28" rx="5" fill="#1a7a4a"/>
+      <text x="593" y="48" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">Decision</text>
+    </svg>
+  </div>
+  <div class="slide-tag">26 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 27 – BN Applications (Finance, Cyber) ═ -->
+<div class="slide content-slide" id="s27">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>Where Are Bayesian Networks Used? (II)</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title" style="font-size:.9rem;">💰 Finance &amp; Risk Management</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Fraud Detection:</strong> Detects anomalies in credit card transactions.</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Stock Market Analysis:</strong> Models uncertainty in financial markets.</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Credit Risk Analysis:</strong> Assesses probability of loan defaults.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title" style="font-size:.9rem;">🔒 Cybersecurity &amp; Network Security</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Intrusion Detection:</strong> Detects security threats using probabilistic reasoning.</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Malware Analysis:</strong> Evaluates likelihood that software is malicious.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="app-grid mt-2 stagger" style="grid-template-columns: repeat(6,1fr);">
+    <div class="app-card"><span class="app-icon">💳</span><span class="app-label">Fraud<br>Detection</span></div>
+    <div class="app-card"><span class="app-icon">📈</span><span class="app-label">Risk<br>Analysis</span></div>
+    <div class="app-card"><span class="app-icon">🛡️</span><span class="app-label">Intrusion<br>Detection</span></div>
+    <div class="app-card"><span class="app-icon">🧬</span><span class="app-label">Genomics</span></div>
+    <div class="app-card"><span class="app-icon">🏭</span><span class="app-label">Fault<br>Diagnosis</span></div>
+    <div class="app-card"><span class="app-icon">🌦️</span><span class="app-label">Weather<br>Prediction</span></div>
+  </div>
+  <div class="slide-tag">27 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 28 – References ════════════════════════ -->
+<div class="slide content-slide" id="s28">
+  <div class="label-strip ls-gold"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--gold)"></span>References</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="card" style="border-left: 3px solid var(--accent2);">
+      <div class="card-title">Video Resource 1</div>
+      <p class="text-sm" style="color:var(--ink-soft);">YouTube tutorial on Bayesian Networks covering structure, CPTs, and inference algorithms.</p>
+      <div class="formula" style="font-size:.72rem; color:var(--ink-mid);">youtube.com/watch?v=TuGDMj43ehw</div>
+    </div>
+    <div class="card" style="border-left: 3px solid var(--gold);">
+      <div class="card-title">Video Resource 2</div>
+      <p class="text-sm" style="color:var(--ink-soft);">Advanced probabilistic reasoning and Bayesian inference tutorial with worked examples.</p>
+      <div class="formula" style="font-size:.72rem; color:var(--ink-mid);">youtube.com/watch?v=HZGCoVF3YvM</div>
+    </div>
+    <div class="card" style="border-left: 3px solid var(--accent);">
+      <div class="card-title">Textbook</div>
+      <p class="text-sm" style="color:var(--ink-soft);">Russell &amp; Norvig — <strong>Artificial Intelligence: A Modern Approach</strong>. The definitive reference for probabilistic reasoning and Bayesian methods in AI.</p>
+    </div>
+  </div>
+  <div class="slide-tag">28 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 29 – Section: Markov Logic Networks ═══ -->
+<div class="slide section-cover" id="s29">
+  <div class="label-strip ls-green"></div>
+  <div class="section-number">Unit 3 · Part III</div>
+  <h2>Markov Logic<br>Networks (MLNs)</h2>
+  <div class="section-rule" style="background:var(--accent3);"></div>
+  <div class="section-desc">Combining Logic and Probability for Uncertain Reasoning — presented by Sujan Prajapati.</div>
+  <div class="big-num">3</div>
+  <div class="slide-tag">29 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 30 – What is FOL? (MLN context) ════════ -->
+<div class="slide content-slide" id="s30">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>First-Order Logic — MLN Context</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--accent3);">
+        <div class="ib-label" style="color:var(--accent3);">Recap</div>
+        <p class="text-sm" style="color:var(--ink-soft)">FOL is a symbolic logic system including <strong>objects, predicates, and quantifiers</strong> (∀ and ∃).</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">FOL Components</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Objects:</strong> John, Apple, Car</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Predicates:</strong> Student(John), Eats(John, Apple)</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>∀ Universal:</strong> "For all X, P(X) is true"</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>∃ Existential:</strong> "There exists X such that P(X)"</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">FOL Examples</div>
+        <div class="formula" style="border-color:var(--accent3); color:var(--accent3);">∀X (Student(X) → Studies(X))</div>
+        <p class="text-xs" style="color:var(--ink-mid); margin-bottom:8px;">"All students study."</p>
+        <div class="formula" style="border-color:var(--accent3); color:var(--accent3);">∃X (Student(X) ∧ PlaysSoccer(X))</div>
+        <p class="text-xs" style="color:var(--ink-mid);">"Some students play soccer."</p>
+      </div>
+      <div class="highlight-box mt-2" style="border-color:var(--accent3);">
+        <div class="hb-label" style="color:var(--accent3);">Limitation</div>
+        <p class="text-sm">FOL assumes statements are <strong>strictly true or false</strong> — it cannot handle uncertainty or probabilistic information. This is why we need MLNs.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">30 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 31 – FOL in Depth (I) ══════════════════ -->
+<div class="slide content-slide" id="s31">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>FOL in Depth — Terms &amp; Predicates</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <ul class="bullet-list">
+        <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Predicates:</strong> Represent properties or relations. e.g., <em>Loves(x,y)</em> means "x loves y"</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Constants:</strong> Fixed objects. e.g., <em>John</em> is a specific person</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Variables:</strong> Represent arbitrary objects (x, y, z)</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span><strong>∀ Universal:</strong> ∀x (Human(x) → Mortal(x))</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span><strong>∃ Existential:</strong> ∃x (Loves(John, x))</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Term Hierarchy</div>
+        <svg viewBox="0 0 260 160" width="260" height="160" style="animation:fadeIn .8s ease both;">
+          <rect x="80" y="5" width="100" height="30" rx="5" fill="#1a7a4a"/>
+          <text x="130" y="25" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff">TERMS</text>
+          <line x1="100" y1="35" x2="60" y2="65" stroke="#888" stroke-width="1.5"/>
+          <line x1="130" y1="35" x2="130" y2="65" stroke="#888" stroke-width="1.5"/>
+          <line x1="160" y1="35" x2="200" y2="65" stroke="#888" stroke-width="1.5"/>
+          <rect x="20" y="65" width="80" height="28" rx="5" fill="#fafaf8" stroke="#1a7a4a"/>
+          <text x="60" y="83" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a7a4a">Constants</text>
+          <rect x="90" y="65" width="80" height="28" rx="5" fill="#fafaf8" stroke="#1a7a4a"/>
+          <text x="130" y="83" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a7a4a">Variables</text>
+          <rect x="160" y="65" width="80" height="28" rx="5" fill="#fafaf8" stroke="#1a7a4a"/>
+          <text x="200" y="83" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a7a4a">Functions</text>
+          <text x="60" y="118" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">John, Mary</text>
+          <text x="130" y="118" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">x, y, z</text>
+          <text x="200" y="118" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">Father(x)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">31 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 32 – FOL in Depth (II) ═════════════════ -->
+<div class="slide content-slide" id="s32">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>FOL in Depth — Connectives &amp; Formulae</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="connective-grid stagger" style="grid-template-columns: repeat(5,1fr);">
+        <div class="conn-item"><span class="sym" style="color:var(--accent3);">∧</span><span class="name">AND</span></div>
+        <div class="conn-item"><span class="sym" style="color:var(--accent3);">∨</span><span class="name">OR</span></div>
+        <div class="conn-item"><span class="sym" style="color:var(--accent3);">¬</span><span class="name">NOT</span></div>
+        <div class="conn-item"><span class="sym" style="color:var(--accent3);">→</span><span class="name">IMPLIES</span></div>
+        <div class="conn-item"><span class="sym" style="color:var(--accent3);">↔</span><span class="name">BICOND</span></div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Atomic Formulae</div>
+        <p class="text-sm">Basic statements involving a predicate applied to arguments.</p>
+        <div class="formula" style="border-color:var(--accent3); color:var(--accent3);">Loves(John, Mary)</div>
+        <p class="text-xs" style="color:var(--ink-mid);">"John loves Mary" — an atomic formula.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Complex Formulae</div>
+        <div class="timeline">
+          <li><strong>Conjunction:</strong> Loves(x,y) ∧ Friend(x,y)</li>
+          <li><strong>Implication:</strong> Studies(x) → Passes(x)</li>
+          <li><strong>Negation:</strong> ¬Fails(x)</li>
+          <li><strong>Nested:</strong> ∀x ∃y (Parent(x,y) ∧ Loves(x,y))</li>
+        </div>
+      </div>
+      <div class="info-box mt-2" style="border-color:var(--accent3);">
+        <div class="ib-label" style="color:var(--accent3);">Terms in Context</div>
+        <p class="text-sm" style="color:var(--ink-soft)">A <strong>term</strong> is any constant, variable, or function applied to terms. e.g., <em>FatherOf(FatherOf(John))</em> is the grandfather of John.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">32 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 33 – Why Use FOL + Limitations ══════════ -->
+<div class="slide content-slide" id="s33">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Why Use FOL? &amp; Its Limitations</h2>
+  <div class="slide-rule"></div>
+  <div class="compare-bar stagger">
+    <div class="cb-side" style="background:linear-gradient(135deg,#f0fff4,#fff);">
+      <div class="cb-head" style="color:var(--accent3);">✔ Strengths of FOL</div>
+      <ul>
+        <li>Highly expressive — represents complex relationships</li>
+        <li>Allows generalized rules — more powerful than PL</li>
+        <li>Foundation for knowledge bases and reasoning systems</li>
+        <li>Used in automated theorem proving</li>
+      </ul>
+    </div>
+    <div class="cb-side" style="background:linear-gradient(135deg,#fff8f8,#fff);">
+      <div class="cb-head" style="color:var(--accent);">✘ Limitations of FOL</div>
+      <ul>
+        <li>Binary truth — statements are <em>only</em> true or false</li>
+        <li>No probabilistic reasoning — can't handle uncertainty</li>
+        <li>Rigid rules — real world is often "mostly true"</li>
+        <li>Noisy data is not handled well</li>
+      </ul>
+    </div>
+  </div>
+  <div class="highlight-box mt-2">
+    <div class="hb-label">Motivating MLNs</div>
+    <p>In the real world, a chatbot may find certain words <em>indicative</em> of satisfaction but not always. Traditional FOL cannot assign partial truth — <strong>MLNs solve this</strong> by combining FOL with probability.</p>
+  </div>
+  <div class="slide-tag">33 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 34 – PGMs ═══════════════════════════════ -->
+<div class="slide content-slide" id="s34">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Probabilistic Graphical Models (PGMs)</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--accent3);">
+        <div class="ib-label" style="color:var(--accent3);">What are PGMs?</div>
+        <p class="text-sm" style="color:var(--ink-soft)">PGMs combine <strong>graph theory</strong> (connectivity) and <strong>probability theory</strong> (likelihood) to model uncertainty in complex systems.</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Types of PGMs</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Bayesian Networks:</strong> Directed edges represent causality.</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Markov Networks:</strong> Undirected edges represent mutual dependencies.</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>MLNs:</strong> Hybrid — FOL rules + probabilistic weights.</span></li>
+        </ul>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Why PGMs?</div>
+        <p class="text-sm" style="color:var(--ink-soft)">Answer questions like: <em>"What is the probability of event X given evidence E?"</em> efficiently without enumerating all possibilities.</p>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 280" width="300" height="280" style="animation:fadeIn .8s ease both;">
+        <rect x="0" y="0" width="300" height="280" rx="8" fill="#fafaf8" stroke="#ddd"/>
+        <text x="150" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">BAYESIAN vs MARKOV NETWORK</text>
+        <!-- BN: directed -->
+        <rect x="15" y="30" width="125" height="110" rx="6" fill="#eef2fc" stroke="#1a3a6b"/>
+        <text x="77" y="48" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a3a6b" letter-spacing=".1em">BAYESIAN</text>
+        <circle cx="77" cy="80" r="15" fill="#1a3a6b"/>
+        <text x="77" y="85" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">A</text>
+        <circle cx="47" cy="118" r="12" fill="#fafaf8" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="47" y="123" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b">B</text>
+        <circle cx="107" cy="118" r="12" fill="#fafaf8" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="107" y="123" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b">C</text>
+        <line x1="65" y1="93" x2="52" y2="108" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="89" y1="93" x2="102" y2="108" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- Markov: undirected -->
+        <rect x="160" y="30" width="125" height="110" rx="6" fill="#f0fff4" stroke="#1a7a4a"/>
+        <text x="222" y="48" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a7a4a" letter-spacing=".1em">MARKOV</text>
+        <circle cx="192" cy="80" r="12" fill="#fafaf8" stroke="#1a7a4a" stroke-width="1.5"/>
+        <text x="192" y="85" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a">A</text>
+        <circle cx="252" cy="80" r="12" fill="#fafaf8" stroke="#1a7a4a" stroke-width="1.5"/>
+        <text x="252" y="85" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a">B</text>
+        <circle cx="192" cy="118" r="12" fill="#fafaf8" stroke="#1a7a4a" stroke-width="1.5"/>
+        <text x="192" y="123" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a">C</text>
+        <circle cx="252" cy="118" r="12" fill="#fafaf8" stroke="#1a7a4a" stroke-width="1.5"/>
+        <text x="252" y="123" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a">D</text>
+        <line x1="204" y1="80" x2="240" y2="80" stroke="#1a7a4a" stroke-width="1.5"/>
+        <line x1="192" y1="92" x2="192" y2="106" stroke="#1a7a4a" stroke-width="1.5"/>
+        <line x1="252" y1="92" x2="252" y2="106" stroke="#1a7a4a" stroke-width="1.5"/>
+        <line x1="204" y1="118" x2="240" y2="118" stroke="#1a7a4a" stroke-width="1.5"/>
+        <!-- Labels -->
+        <text x="77" y="160" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#555" font-style="italic">Directed acyclic</text>
+        <text x="222" y="160" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#555" font-style="italic">Undirected</text>
+        <!-- MLN box -->
+        <rect x="50" y="180" width="200" height="80" rx="6" fill="#fffbf0" stroke="#b8860b" stroke-width="1.5"/>
+        <text x="150" y="200" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#b8860b" letter-spacing=".12em">MARKOV LOGIC NETWORK</text>
+        <text x="150" y="222" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#444">FOL Rules + Weights</text>
+        <text x="150" y="242" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#888" font-style="italic">= Probabilistic + Symbolic</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">34 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 35 – PGM Components ════════════════════ -->
+<div class="slide content-slide" id="s35">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>PGM Types &amp; Key Components</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title">Types of PGMs</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Bayesian Networks (Directed):</strong> Conditional dependencies via directed edges.</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Markov Networks (Undirected):</strong> Dependencies via undirected cliques.</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Key Components</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Nodes:</strong> Random variables or observations</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>Edges:</strong> Relationships or dependencies</span></li>
+          <li><span class="bull" style="background:var(--gold)"></span><span><strong>CPDs:</strong> P(node | parents) — conditional probability distributions</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:10px;">CPD Example: Alarm Node</div>
+      <table class="styled-table" style="font-size:.8rem;">
+        <thead><tr><th>Burglary</th><th>Earthquake</th><th>P(Alarm=T)</th></tr></thead>
+        <tbody>
+          <tr><td class="T">T</td><td class="T">T</td><td>0.95</td></tr>
+          <tr><td class="T">T</td><td class="F">F</td><td>0.94</td></tr>
+          <tr><td class="F">F</td><td class="T">T</td><td>0.29</td></tr>
+          <tr><td class="F">F</td><td class="F">F</td><td>0.001</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box mt-2" style="border-color:var(--accent3);">
+        <div class="ib-label" style="color:var(--accent3);">Interpretation</div>
+        <p class="text-xs" style="color:var(--ink-soft)">When both burglary and earthquake occur, alarm rings with 95% probability. Without either, only 0.1% chance.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">35 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 36 – PGM Limitations ═══════════════════ -->
+<div class="slide content-slide" id="s36">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Limitations of Probabilistic Graphical Models</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <ul class="bullet-list">
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Scalability:</strong> Model complexity grows <em>exponentially</em> as more variables are added.</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Inference Cost:</strong> Exact inference is computationally expensive — NP-hard in general.</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Data Requirements:</strong> Large datasets needed to estimate CPDs accurately.</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Structure Learning:</strong> Discovering the graph structure is very difficult.</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>No First-Order Structure:</strong> PGMs lack the expressive relational structure of FOL.</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="diagram-container">
+        <svg viewBox="0 0 300 240" width="300" height="240" style="animation:fadeIn .8s ease both;">
+          <rect x="0" y="0" width="300" height="240" rx="8" fill="#fafaf8" stroke="#ddd"/>
+          <text x="150" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">INFERENCE COMPLEXITY</text>
+          <!-- bar chart -->
+          <text x="30" y="200" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888">Vars</text>
+          <rect x="55" y="155" width="30" height="35" fill="#e8f6ec" stroke="#1a7a4a"/>
+          <text x="70" y="150" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#1a7a4a">n=5</text>
+          <text x="70" y="205" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">32</text>
+
+          <rect x="105" y="120" width="30" height="70" fill="#fffbf0" stroke="#b8860b"/>
+          <text x="120" y="115" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#b8860b">n=10</text>
+          <text x="120" y="205" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">1K</text>
+
+          <rect x="155" y="75" width="30" height="115" fill="#fdf0ee" stroke="#c0392b"/>
+          <text x="170" y="70" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#c0392b">n=20</text>
+          <text x="170" y="205" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">1M</text>
+
+          <rect x="205" y="40" width="30" height="150" fill="#fdf0ee" stroke="#c0392b" stroke-width="2"/>
+          <text x="220" y="34" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#c0392b">n=30</text>
+          <text x="220" y="205" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#888">1B</text>
+
+          <text x="250" y="100" font-family="'Source Serif 4',serif" font-size="10" fill="#c0392b" font-style="italic">2ⁿ growth!</text>
+          <!-- X axis -->
+          <line x1="40" y1="190" x2="260" y2="190" stroke="#ccc" stroke-width="1"/>
+          <text x="150" y="225" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888" font-style="italic">Number of state combinations</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">36 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 37 – Transition to MLNs ════════════════ -->
+<div class="slide content-slide" id="s37">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Transition to Markov Logic Networks</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card" style="margin-bottom:12px; border-color:var(--accent3);">
+        <div class="card-title" style="color:var(--accent3);">How MLNs Solve FOL Limitations</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent3)"></span><span>FOL: <em>"All students study."</em> (Rigid rule)</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>MLN: <em>"Most students study, but some don't."</em> (Weighted rule)</span></li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:var(--accent2);">
+        <div class="card-title" style="color:var(--accent2);">How MLNs Solve PGM Limitations</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent2)"></span><span>PGMs lack first-order relational structure</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span>MLNs add <strong>structured knowledge from FOL</strong></span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span>Handle <strong>soft constraints</strong> more effectively</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="diagram-container">
+        <svg viewBox="0 0 280 220" width="280" height="220" style="animation:fadeIn .8s ease both;">
+          <!-- FOL bubble -->
+          <ellipse cx="85" cy="80" rx="75" ry="55" fill="#f0fff4" stroke="#1a7a4a" stroke-width="2" opacity=".85"/>
+          <text x="85" y="68" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a7a4a">FOL</text>
+          <text x="85" y="84" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#555" font-style="italic">Expressive</text>
+          <text x="85" y="98" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#555" font-style="italic">Rigid</text>
+          <!-- PGM bubble -->
+          <ellipse cx="195" cy="80" rx="75" ry="55" fill="#eef2fc" stroke="#1a3a6b" stroke-width="2" opacity=".85"/>
+          <text x="195" y="68" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a3a6b">PGM</text>
+          <text x="195" y="84" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#555" font-style="italic">Probabilistic</text>
+          <text x="195" y="98" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#555" font-style="italic">No structure</text>
+          <!-- Arrow down -->
+          <line x1="140" y1="130" x2="140" y2="158" stroke="#b8860b" stroke-width="2" marker-end="url(#arr2)"/>
+          <!-- MLN box -->
+          <rect x="75" y="158" width="130" height="50" rx="8" fill="#b8860b"/>
+          <text x="140" y="178" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff">MLN</text>
+          <text x="140" y="196" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#ffebaa">Expressive + Probabilistic</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">37 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 38 – What is an MLN ════════════════════ -->
+<div class="slide content-slide" id="s38">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>What is a Markov Logic Network?</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--accent3);">
+        <div class="hb-label" style="color:var(--accent3);">Core Idea</div>
+        <p>An MLN combines <strong>First-Order Logic</strong> and <strong>Markov Networks</strong> to handle uncertainty. Instead of strict logical rules, MLNs use <em>weighted rules</em>.</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Key Principle</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Higher weight → rule is strongly believed</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Lower weight → rule may be violated</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Infinite weight → hard rule (must hold)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="weight-visual mt-2 stagger">
+        <div class="weight-row">
+          <div class="weight-label">"Students who study pass" (strong)</div>
+          <div class="weight-bar-wrap"><div class="weight-bar" style="--w: 90%;"></div></div>
+          <div class="weight-val">w=4.2</div>
+        </div>
+        <div class="weight-row">
+          <div class="weight-label">"Friends share interests" (moderate)</div>
+          <div class="weight-bar-wrap"><div class="weight-bar" style="--w: 65%;"></div></div>
+          <div class="weight-val">w=2.8</div>
+        </div>
+        <div class="weight-row">
+          <div class="weight-label">"Smokers are sick" (weak)</div>
+          <div class="weight-bar-wrap"><div class="weight-bar" style="--w: 40%;"></div></div>
+          <div class="weight-val">w=1.1</div>
+        </div>
+        <div class="weight-row">
+          <div class="weight-label">"Strangers never meet" (very weak)</div>
+          <div class="weight-bar-wrap"><div class="weight-bar" style="--w: 15%; background:var(--accent);"></div></div>
+          <div class="weight-val">w=0.3</div>
+        </div>
+      </div>
+      <div class="info-box mt-2" style="border-color:var(--accent3);">
+        <div class="ib-label" style="color:var(--accent3);">Why It Matters</div>
+        <p class="text-xs" style="color:var(--ink-soft)">Real-world data is <strong>uncertain and noisy</strong>. MLNs provide a flexible framework to reason under uncertainty while maintaining logical structure.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">38 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 39 – Why MLNs ═══════════════════════════ -->
+<div class="slide content-slide" id="s39">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Why Use Markov Logic Networks?</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <ul class="bullet-list">
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Many real-world applications involve <strong>uncertain knowledge</strong> (NLP, computer vision, fraud detection).</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Traditional FOL is <strong>rigid</strong> — statements are either true or false, with no middle ground.</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>MLNs allow <strong>probabilistic reasoning</strong> while still using structured, logical knowledge.</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Works well with <strong>incomplete and noisy real-world data</strong>.</span></li>
+      </ul>
+      <div class="highlight-box mt-2" style="border-color:var(--accent3);">
+        <div class="hb-label" style="color:var(--accent3);">Motivating Example</div>
+        <p>A chatbot analyzing customer feedback: certain words are <em>indicative</em> of satisfaction but not always. MLNs assign a <strong>probability</strong> to such interpretations rather than forcing true/false.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:12px;">Application Domains</div>
+      <div class="three-col stagger" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="card" style="padding:12px; border-color:var(--accent3);">
+          <div class="card-title" style="font-size:.75rem;">🗣️ NLP</div>
+          <p class="text-xs">Information extraction, relation detection</p>
+        </div>
+        <div class="card" style="padding:12px; border-color:var(--accent2);">
+          <div class="card-title" style="font-size:.75rem;">👁️ Vision</div>
+          <p class="text-xs">Object &amp; scene recognition</p>
+        </div>
+        <div class="card" style="padding:12px; border-color:var(--gold);">
+          <div class="card-title" style="font-size:.75rem;">🔗 Knowledge Graphs</div>
+          <p class="text-xs">Link prediction, entity resolution</p>
+        </div>
+        <div class="card" style="padding:12px; border-color:var(--accent);">
+          <div class="card-title" style="font-size:.75rem;">🏥 Medical</div>
+          <p class="text-xs">Disease inference from symptoms</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">39 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 40 – MLN Components ════════════════════ -->
+<div class="slide content-slide" id="s40">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Components of an MLN</h2>
+  <div class="slide-rule"></div>
+  <div class="three-col stagger">
+    <div class="card" style="border-color:var(--accent3);">
+      <div class="card-title" style="color:var(--accent3);">① Logical Rules + Weights</div>
+      <p class="text-sm">Each FOL rule has an associated <strong>weight</strong> indicating how strongly it is believed.</p>
+      <div class="formula" style="border-color:var(--accent3); color:var(--accent3); font-size:.78rem; margin-top:8px;">w: Studies(x) → Passes(x)</div>
+      <p class="text-xs mt-1" style="color:var(--ink-mid)">High w = strong belief in rule</p>
+    </div>
+    <div class="card" style="border-color:var(--gold);">
+      <div class="card-title" style="color:var(--gold);">② Ground Markov Network</div>
+      <p class="text-sm">Abstract rules are converted into a <strong>probabilistic graphical model</strong> by instantiating all objects.</p>
+      <p class="text-xs mt-1" style="color:var(--ink-mid)">Creates one node per grounded atom</p>
+    </div>
+    <div class="card" style="border-color:var(--accent2);">
+      <div class="card-title" style="color:var(--accent2);">③ Probability Distribution</div>
+      <p class="text-sm">Determines how likely different <strong>possible worlds</strong> are. More satisfied rules = higher probability.</p>
+      <div class="formula" style="border-color:var(--accent2); color:var(--accent2); font-size:.78rem; margin-top:8px;">P(x) ∝ exp(Σᵢ wᵢ · nᵢ(x))</div>
+    </div>
+  </div>
+  <div class="info-box mt-2" style="border-color:var(--accent3);">
+    <div class="ib-label" style="color:var(--accent3);">Key Idea</div>
+    <p class="text-sm" style="color:var(--ink-soft)">The more often a rule is satisfied in a world, the <strong>higher the probability</strong> of that world occurring. Rules are soft constraints — violations are possible but penalized.</p>
+  </div>
+  <div class="slide-tag">40 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 41 – MLN Example ════════════════════════ -->
+<div class="slide content-slide" id="s41">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>MLN — Worked Example</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--accent3);">
+        <div class="ib-label" style="color:var(--accent3);">Logic Rule</div>
+        <p class="text-sm" style="color:var(--ink);">"Students who study get good grades."</p>
+        <div class="formula" style="border-color:var(--accent3); color:var(--accent3); margin-top:8px;">w=3.5: Study(x) → GoodGrades(x)</div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Grounded Network</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Nodes: Study(John), GoodGrades(John), Study(Alice), GoodGrades(Alice)…</span></li>
+          <li><span class="bull" style="background:var(--accent3)"></span><span>Edges: connect Study(x) to GoodGrades(x)</span></li>
+        </ul>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">How It Works</div>
+        <p class="text-sm" style="color:var(--ink-soft)">If <strong>Study(John) = True</strong>, then GoodGrades(John) becomes <em>more likely but not certain</em>. The rule has weight 3.5, so violation decreases world probability by e⁻³·⁵.</p>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 280 260" width="280" height="260" style="animation:fadeIn .8s ease both;">
+        <rect x="0" y="0" width="280" height="260" rx="8" fill="#fafaf8" stroke="#ddd"/>
+        <text x="140" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".1em">GROUND MARKOV NETWORK</text>
+        <!-- Rule node -->
+        <rect x="95" y="34" width="90" height="30" rx="5" fill="#1a7a4a" opacity=".9"/>
+        <text x="140" y="54" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">Rule (w=3.5)</text>
+        <!-- John nodes -->
+        <circle cx="70" cy="120" r="32" fill="#fff" stroke="#1a7a4a" stroke-width="2"/>
+        <text x="70" y="115" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#0d0d0d">Study</text>
+        <text x="70" y="130" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a7a4a">(John)</text>
+        <circle cx="210" cy="120" r="32" fill="#fff" stroke="#b8860b" stroke-width="2"/>
+        <text x="210" y="115" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#0d0d0d">Good</text>
+        <text x="210" y="130" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#b8860b">Grades(John)</text>
+        <!-- Arrows from rule -->
+        <line x1="120" y1="64" x2="88" y2="90" stroke="#1a7a4a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="160" y1="64" x2="192" y2="90" stroke="#1a7a4a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- Connection -->
+        <line x1="102" y1="120" x2="178" y2="120" stroke="#b8860b" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="140" y="113" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" fill="#b8860b">dependency</text>
+        <!-- Probability -->
+        <rect x="30" y="180" width="220" height="60" rx="6" fill="#fffbf0" stroke="#b8860b"/>
+        <text x="140" y="198" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#b8860b">PROBABILITY INFERENCE</text>
+        <text x="140" y="217" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#0d0d0d">Study(John)=T ⟹ P(GoodGrades)=0.97</text>
+        <text x="140" y="234" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#666" font-style="italic">Likely but not guaranteed</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">41 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 42 – How MLNs Work ══════════════════════ -->
+<div class="slide content-slide" id="s42">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>How MLNs Work — Possible Worlds</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--accent3);">
+        <div class="ib-label" style="color:var(--accent3);">Core Mechanism</div>
+        <p class="text-sm" style="color:var(--ink-soft)">MLNs assign <strong>probabilities to different possible worlds</strong> based on how well each world satisfies the weighted logical rules.</p>
+      </div>
+      <ul class="bullet-list mt-2">
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Worlds satisfying <strong>high-weight rules</strong> → more probable</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Worlds violating rules → probability decreases by e⁻ʷ per violation</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Distribution is a <strong>Gibbs distribution</strong> over all possible worlds</span></li>
+      </ul>
+      <div class="formula" style="margin-top:12px;">P(x) ∝ exp( Σᵢ wᵢ · gᵢ(x) )</div>
+      <p class="text-xs mt-1" style="color:var(--ink-mid)">Where gᵢ(x) = number of true groundings of rule i in world x</p>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:10px;">Possible World Probabilities</div>
+      <table class="styled-table" style="font-size:.8rem;">
+        <thead><tr><th>World</th><th>Study</th><th>GoodGrades</th><th>P(world)</th></tr></thead>
+        <tbody>
+          <tr><td>ω₁</td><td class="T">T</td><td class="T">T</td><td><strong style="color:var(--accent3);">0.97</strong></td></tr>
+          <tr><td>ω₂</td><td class="T">T</td><td class="F">F</td><td><span style="color:var(--accent);">0.03</span></td></tr>
+          <tr><td>ω₃</td><td class="F">F</td><td class="T">T</td><td>0.40</td></tr>
+          <tr><td>ω₄</td><td class="F">F</td><td class="F">F</td><td>0.60</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box mt-2" style="border-color:var(--accent3);">
+        <div class="ib-label" style="color:var(--accent3);">Key Observation</div>
+        <p class="text-xs" style="color:var(--ink-soft)">ω₂ has low probability because Study=T and GoodGrades=F <strong>violates</strong> the high-weight rule w=3.5.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">42 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 43 – MLN Inference ══════════════════════ -->
+<div class="slide content-slide" id="s43">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>How MLNs Perform Inference</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--accent3);">
+        <div class="ib-label" style="color:var(--accent3);">Goal</div>
+        <p class="text-sm" style="color:var(--ink-soft)">Estimate <strong>unknown probabilities</strong> based on known facts and logical rules. Predict missing information or assess uncertainty.</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Inference Methods</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent3)"></span><span><strong>Gibbs Sampling:</strong> Monte Carlo method — repeatedly sample from conditional distributions to estimate marginals.</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Belief Propagation:</strong> Message-passing algorithm on the factor graph to compute likelihoods.</span></li>
+          <li><span class="bull" style="background:var(--accent)"></span><span><strong>MaxWalkSAT:</strong> Approximate MAP inference by random local search.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:10px;">Gibbs Sampling Flow</div>
+      <div class="timeline">
+        <li><strong>Initialize:</strong> Randomly assign truth values to all atoms.</li>
+        <li><strong>Select:</strong> Pick one non-evidence atom at random.</li>
+        <li><strong>Sample:</strong> Compute P(atom=T | all others) using MLN weights.</li>
+        <li><strong>Update:</strong> Set atom to sampled value.</li>
+        <li><strong>Repeat:</strong> Iterate until convergence.</li>
+        <li><strong>Average:</strong> Compute marginal probabilities from samples.</li>
+      </div>
+      <div class="highlight-box mt-2" style="border-color:var(--accent3);">
+        <div class="hb-label" style="color:var(--accent3);">Example Query</div>
+        <p class="text-sm">Given <em>Study(John) = True</em>, infer:<br><strong>P(GoodGrades(John) = True) = 0.97</strong></p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">43 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 44 – MLN Applications ══════════════════ -->
+<div class="slide content-slide" id="s44">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Applications of Markov Logic Networks</h2>
+  <div class="slide-rule"></div>
+  <div class="app-grid stagger">
+    <div class="app-card"><span class="app-icon">📝</span><span class="app-label">NLP — Text<br>Understanding</span></div>
+    <div class="app-card"><span class="app-icon">👁️</span><span class="app-label">Computer<br>Vision</span></div>
+    <div class="app-card"><span class="app-icon">🔗</span><span class="app-label">Knowledge<br>Graphs</span></div>
+    <div class="app-card"><span class="app-icon">🏥</span><span class="app-label">Medical<br>Diagnosis</span></div>
+    <div class="app-card"><span class="app-icon">💳</span><span class="app-label">Fraud<br>Detection</span></div>
+    <div class="app-card"><span class="app-icon">🔗</span><span class="app-label">Social Network<br>Analysis</span></div>
+    <div class="app-card"><span class="app-icon">🔬</span><span class="app-label">Bioinformatics</span></div>
+    <div class="app-card"><span class="app-icon">🤖</span><span class="app-label">Robot<br>Perception</span></div>
+  </div>
+  <div class="compare-bar mt-2">
+    <div class="cb-side">
+      <div class="cb-head" style="color:var(--accent3);">NLP Example</div>
+      <ul><li>Rule: Mentions(article, person) → About(article, person)</li><li>Weight learned from labeled data</li><li>Handles uncertainty in extraction</li></ul>
+    </div>
+    <div class="cb-side">
+      <div class="cb-head" style="color:var(--accent2);">KG Example</div>
+      <ul><li>Rule: BornIn(x,y) ∧ CapitalOf(y,z) → LivedIn(x,z)</li><li>Predicts missing links</li><li>Handles incomplete data</li></ul>
+    </div>
+  </div>
+  <div class="slide-tag">44 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 45 – MLN Challenges ════════════════════ -->
+<div class="slide content-slide" id="s45">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Challenges &amp; Limitations of MLNs</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <ul class="bullet-list">
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Scalability:</strong> Ground Markov Networks can be enormous for large domains — exponential blowup.</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Rule Design:</strong> Requires careful manual or semi-automatic definition of logical rules and initial weights.</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Approximate Inference:</strong> Exact inference is intractable — approximations introduce errors.</span></li>
+        <li><span class="bull" style="background:var(--accent)"></span><span><strong>Data Quality:</strong> Performance is sensitive to accurate training data for weight learning.</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title">Comparison with Deep Learning</div>
+        <table class="styled-table" style="font-size:.78rem;">
+          <thead><tr><th>Aspect</th><th>MLN</th><th>Deep Learning</th></tr></thead>
+          <tbody>
+            <tr><td>Interpretability</td><td class="T">✔ High</td><td class="F">✘ Low</td></tr>
+            <tr><td>Data efficiency</td><td class="T">✔ Better</td><td class="F">✘ Needs more</td></tr>
+            <tr><td>Scalability</td><td class="F">✘ Limited</td><td class="T">✔ Strong</td></tr>
+            <tr><td>Uncertain reasoning</td><td class="T">✔ Native</td><td>Partial</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">45 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 46 – MLN Summary ════════════════════════ -->
+<div class="slide content-slide" id="s46">
+  <div class="label-strip ls-green"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent3)"></span>Summary — Markov Logic Networks</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <ul class="bullet-list">
+        <li><span class="bull" style="background:var(--accent3)"></span><span>MLNs combine <strong>FOL and Markov Networks</strong> to model uncertainty with structured knowledge.</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Rules are converted into a <strong>probabilistic graphical model</strong> where nodes are variables and edges are dependencies.</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Probabilities are assigned to possible worlds based on <strong>rule satisfaction</strong> — more satisfied → more probable.</span></li>
+        <li><span class="bull" style="background:var(--accent3)"></span><span>Used in NLP, Computer Vision, Fraud Detection, Knowledge Graphs, and Medical Diagnosis.</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="card" style="background:linear-gradient(135deg,#f0fff4,#fff); border-color:var(--accent3);">
+        <div class="card-title" style="color:var(--accent3);">Key Takeaway</div>
+        <p style="font-size:.95rem; color:var(--ink); line-height:1.7;">MLNs provide a <strong>structured yet probabilistic</strong> way to model real-world uncertainty. They bridge the gap between symbolic AI (logic) and statistical AI (probability).</p>
+        <div class="mt-2" style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span class="tag-chip" style="border-color:var(--accent3); color:var(--accent3);">FOL + Probability</span>
+          <span class="tag-chip" style="border-color:var(--accent3); color:var(--accent3);">Soft Rules</span>
+          <span class="tag-chip" style="border-color:var(--accent3); color:var(--accent3);">Gibbs Sampling</span>
+          <span class="tag-chip" style="border-color:var(--accent3); color:var(--accent3);">Uncertainty</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">46 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 47 – Section: Commonsense & KGs ═══════ -->
+<div class="slide section-cover" id="s47">
+  <div class="label-strip ls-blue"></div>
+  <div class="section-number">Unit 3 · Part IV</div>
+  <h2>Commonsense Reasoning<br>&amp; Knowledge Graphs</h2>
+  <div class="section-rule" style="background:var(--accent2);"></div>
+  <div class="section-desc">A brief exploration of commonsense reasoning and its relationship with knowledge graphs in AI.</div>
+  <div class="big-num">4</div>
+  <div class="slide-tag">47 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 48 – Intro to Commonsense Reasoning ════ -->
+<div class="slide content-slide" id="s48">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Introduction to Commonsense Reasoning</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="highlight-box" style="border-color:var(--accent2);">
+        <div class="hb-label" style="color:var(--accent2);">Definition</div>
+        <p>Commonsense reasoning refers to an AI system's ability to <strong>make assumptions about the world</strong> based on common knowledge that humans use in daily life — without being explicitly told.</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Why It Matters</div>
+        <p class="text-sm" style="color:var(--ink-soft)">AI needs to reason like humans — making everyday decisions with <strong>incomplete or ambiguous information</strong>.</p>
+      </div>
+      <div class="info-box mt-2" style="border-color:var(--accent2);">
+        <div class="ib-label" style="color:var(--accent2);">Classic Example</div>
+        <p class="text-sm" style="color:var(--ink-soft)">If it is raining, an AI might reason that people are <strong>likely carrying umbrellas</strong> — even without being told. This implicit knowledge is commonsense.</p>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 300 280" width="300" height="280" style="animation:fadeIn .8s ease both;">
+        <rect x="0" y="0" width="300" height="280" rx="8" fill="#fafaf8" stroke="#ddd"/>
+        <text x="150" y="22" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">COMMONSENSE INFERENCE CHAIN</text>
+        <!-- Cloud (rain) -->
+        <ellipse cx="150" cy="65" rx="55" ry="28" fill="#dde8f8" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="150" y="70" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a3a6b">🌧️ It is raining</text>
+        <line x1="150" y1="93" x2="150" y2="115" stroke="#1a3a6b" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- Inference -->
+        <rect x="80" y="115" width="140" height="36" rx="6" fill="#fff" stroke="#b8860b" stroke-width="1.5"/>
+        <text x="150" y="138" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#b8860b">Common Knowledge</text>
+        <line x1="150" y1="151" x2="150" y2="173" stroke="#b8860b" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <!-- Umbrella -->
+        <ellipse cx="150" cy="195" rx="55" ry="28" fill="#f0fff4" stroke="#1a7a4a" stroke-width="1.5"/>
+        <text x="150" y="200" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a7a4a">☂️ Carry umbrella</text>
+        <line x1="150" y1="223" x2="150" y2="245" stroke="#1a7a4a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <rect x="80" y="245" width="140" height="28" rx="6" fill="#1a3a6b"/>
+        <text x="150" y="263" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">AI Decision Made ✓</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">48 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 49 – Role of Commonsense in AI ══════════ -->
+<div class="slide content-slide" id="s49">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Role of Commonsense in AI</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title">The Problem</div>
+        <p class="text-sm" style="color:var(--ink-soft)">Most AI systems rely on <strong>formal logic</strong>, but lack the ability to reason about everyday "obvious" facts that humans take for granted.</p>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title">Applications</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>NLP:</strong> Understanding implied meaning, pragmatics, metaphors</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Autonomous Systems:</strong> Anticipating real-world consequences</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Decision-making:</strong> Filling information gaps with default assumptions</span></li>
+        </ul>
+      </div>
+      <div class="highlight-box">
+        <div class="hb-label">Key Challenge</div>
+        <p class="text-sm">Incorporating <strong>dynamic, evolving, and context-dependent</strong> knowledge — commonsense facts change with culture, time, and situation.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:10px;">Types of Commonsense Knowledge</div>
+      <div class="three-col stagger" style="grid-template-columns:1fr; gap:8px;">
+        <div class="card" style="padding:12px; border-color:var(--accent2);">
+          <div class="card-title" style="font-size:.75rem;">Naive Physics</div>
+          <p class="text-xs" style="color:var(--ink-soft)">Objects fall, water flows downhill, fire is hot</p>
+        </div>
+        <div class="card" style="padding:12px; border-color:var(--gold);">
+          <div class="card-title" style="font-size:.75rem; color:var(--gold);">Social Knowledge</div>
+          <p class="text-xs" style="color:var(--ink-soft)">Politeness norms, turn-taking in conversation, emotions</p>
+        </div>
+        <div class="card" style="padding:12px; border-color:var(--accent3);">
+          <div class="card-title" style="font-size:.75rem; color:var(--accent3);">Temporal Knowledge</div>
+          <p class="text-xs" style="color:var(--ink-soft)">Events have causes and effects, time moves forward</p>
+        </div>
+        <div class="card" style="padding:12px; border-color:var(--accent);">
+          <div class="card-title" style="font-size:.75rem; color:var(--accent);">Categorical Knowledge</div>
+          <p class="text-xs" style="color:var(--ink-soft)">Birds typically fly, dogs are pets, hospitals have doctors</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">49 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+<!-- ══ SLIDE 50 – Introduction to Knowledge Graphs ══ -->
+<div class="slide content-slide" id="s50">
+  <div class="label-strip ls-blue"></div>
+  <h2 class="slide-heading"><span class="accent-dot" style="background:var(--accent2)"></span>Introduction to Knowledge Graphs</h2>
+  <div class="slide-rule"></div>
+  <div class="two-col stagger">
+    <div>
+      <div class="info-box" style="border-color:var(--accent2);">
+        <div class="ib-label" style="color:var(--accent2);">Definition</div>
+        <p class="text-sm" style="color:var(--ink-soft)">A <strong>graph-based data structure</strong> that connects pieces of information (entities) with typed relationships. Used to model knowledge in a structured format for reasoning.</p>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Structure</div>
+        <ul class="bullet-list">
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Nodes:</strong> Entities (people, places, concepts, objects)</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Edges:</strong> Typed relationships between entities</span></li>
+          <li><span class="bull" style="background:var(--accent2)"></span><span><strong>Triples:</strong> (Subject, Predicate, Object) — e.g., (Paris, capitalOf, France)</span></li>
+        </ul>
+      </div>
+      <div class="card mt-2">
+        <div class="card-title">Famous Examples</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+          <span class="tag-chip">Google Knowledge Graph</span>
+          <span class="tag-chip">Wikidata</span>
+          <span class="tag-chip">DBpedia</span>
+          <span class="tag-chip">Facebook Social Graph</span>
+          <span class="tag-chip">Freebase</span>
+        </div>
+      </div>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 320 280" width="320" height="280" style="animation:fadeIn .8s ease both;">
+        <rect x="0" y="0" width="320" height="280" rx="8" fill="#fafaf8" stroke="#ddd"/>
+        <text x="160" y="20" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#888" letter-spacing=".12em">KNOWLEDGE GRAPH EXAMPLE</text>
+        <!-- Central entity -->
+        <circle cx="160" cy="130" r="34" fill="#1a3a6b"/>
+        <text x="160" y="126" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#fff" font-weight="600">Albert</text>
+        <text x="160" y="141" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#aac">Einstein</text>
+        <!-- Surrounding nodes -->
+        <circle cx="55" cy="60" r="26" fill="#fff" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="55" y="65" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#1a3a6b">Physicist</text>
+
+        <circle cx="275" cy="60" r="26" fill="#fff" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="275" y="58" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#1a3a6b">Germany</text>
+        <text x="275" y="72" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888">(born in)</text>
+
+        <circle cx="55" cy="210" r="26" fill="#fff" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="55" y="208" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#1a3a6b">Relativity</text>
+        <text x="55" y="220" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888">(theory)</text>
+
+        <circle cx="275" cy="210" r="26" fill="#fff" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="275" y="208" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#1a3a6b">Nobel</text>
+        <text x="275" y="220" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#888">Prize</text>
+
+        <!-- Edges with labels -->
+        <line x1="128" y1="112" x2="78" y2="82" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="90" y="90" font-family="'JetBrains Mono',monospace" font-size="8" fill="#b8860b">isA</text>
+
+        <line x1="192" y1="112" x2="252" y2="82" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="220" y="88" font-family="'JetBrains Mono',monospace" font-size="8" fill="#b8860b">bornIn</text>
+
+        <line x1="128" y1="148" x2="78" y2="188" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="85" y="175" font-family="'JetBrains Mono',monospace" font-size="8" fill="#b8860b">developed</text>
+
+        <line x1="192" y1="148" x2="252" y2="188" stroke="#1a3a6b" stroke-width="1.5"/>
+        <text x="218" y="178" font-family="'JetBrains Mono',monospace" font-size="8" fill="#b8860b">won</text>
+
+        <text x="160" y="272" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#888" font-style="italic">Nodes = Entities · Edges = Relations</text>
+      </svg>
+    </div>
+  </div>
+  <div class="slide-tag">50 / 50</div>
+  <div class="slide-footer">Prepared by Prof. Dr. Sudan Jha, Kathmandu University</div>
+</div>
+
+</div><!-- end .deck -->
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="go(-1)">← Prev</button>
+  <span id="slide-counter">1 / 50</span>
+  <button onclick="go(1)">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let cur = 0;
+
+  function show(n) {
+    slides[cur].classList.remove('active');
+    cur = Math.max(0, Math.min(slides.length - 1, n));
+    slides[cur].classList.add('active');
+    document.getElementById('slide-counter').textContent = `${cur+1} / ${slides.length}`;
+    document.getElementById('pbar').style.width = `${((cur+1)/slides.length)*100}%`;
+    // Restart animations
+    const el = slides[cur];
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = '';
+  }
+
+  function go(dir) { show(cur + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+  });
+
+  // Touch swipe
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  });
+
+  // Init
+  show(0);
+</script>
+</body>
+</html>
